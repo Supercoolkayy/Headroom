@@ -1,0 +1,26 @@
+{
+  "chain": 31337,
+  "kind": "Hardhat FHEVM cleartext plugin",
+  "metrics": {
+    "deposit": {
+      "gas": 1514667,
+      "globalHCU": 1276224,
+      "maxHCUDepth": 735032
+    },
+    "close": {
+      "gas": 2988647,
+      "globalHCU": 3183064,
+      "maxHCUDepth": 1248000
+    },
+    "withdraw": {
+      "gas": 1006293,
+      "globalHCU": 1043096,
+      "maxHCUDepth": 502000
+    },
+    "settle": {
+      "gas": 2152438,
+      "globalHCU": 2076258,
+      "maxHCUDepth": 419000
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "method": "2 SDK euint64 inputs + 2 sponsor eth_call transfers, no writes",
+  "chainId": 97,
+  "utc": "2026-12-23T05:11:06.772Z",
+  "browser": "159.0.8154.108",
+  "workers": 10,
+  "ms": 19537,
+  "isolated": true
+}

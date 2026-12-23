@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.secrets/
+cache/
+artifacts/
+coverage/
+test-results/
+playwright-report/
+*.log
+*.tsbuildinfo
+*.local.*
+.private/
+*.webm
+*.mp4

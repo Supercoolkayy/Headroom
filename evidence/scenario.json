@@ -1,0 +1,19 @@
+{
+  "kind": "Single nonpersistent eth_call, including temporary contract creation. No transaction, decrypt or payment.",
+  "steps": [
+    "propose",
+    "confirm",
+    "3 wraps, operator approvals, deposits, requests and revocations",
+    "close",
+    "supplier and Desk C ACL checks",
+    "supplier and Desk C withdrawals"
+  ],
+  "chain": 97,
+  "block": "150096566",
+  "blockHash": "0xfa081c63bc0981f0f4ade1a82150f1eb2a38ed226d4d31686f2ebfdd7253810c",
+  "encryptionMs": 54347,
+  "handles": [
+    "0x83cd8c84e286a177de56f529e5b6e5fefe06ee2eebff00000000000000610500",
+    "0x3dd66aa1b63fd378f945adc976b4a2515b28908c79ff00000000000000610500"
+  ]
+}

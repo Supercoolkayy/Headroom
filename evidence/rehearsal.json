@@ -1,0 +1,281 @@
+{
+  "method": "eth_simulateV1, no signatures or broadcasts, all state discarded",
+  "chain": 97,
+  "baseBlock": "150097913",
+  "baseHash": "0xf938895c8f604b4e40f57d78b46dc8d0e74aad91a310ce159e7c6b67eab1cc74",
+  "simulatedBlocks": 13,
+  "encryptionMs": 51651,
+  "rows": [
+    {
+      "action": "registry",
+      "gas": 2594715,
+      "success": true,
+      "logCount": 0
+    },
+    {
+      "action": "supplier adapter",
+      "gas": 415321,
+      "success": true,
+      "logCount": 0
+    },
+    {
+      "action": "register",
+      "gas": 2110374,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "propose",
+      "gas": 543001,
+      "success": true,
+      "logCount": 12
+    },
+    {
+      "action": "confirm",
+      "gas": 36447,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "test inventory",
+      "gas": 52587,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "authorize wrap",
+      "gas": 46904,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "wrap",
+      "gas": 374973,
+      "success": true,
+      "logCount": 16
+    },
+    {
+      "action": "approve operator",
+      "gas": 51210,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "deposit",
+      "gas": 870086,
+      "success": true,
+      "logCount": 31
+    },
+    {
+      "action": "request",
+      "gas": 523886,
+      "success": true,
+      "logCount": 9
+    },
+    {
+      "action": "revoke",
+      "gas": 29262,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "test inventory",
+      "gas": 52587,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "authorize wrap",
+      "gas": 46904,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "wrap",
+      "gas": 374973,
+      "success": true,
+      "logCount": 16
+    },
+    {
+      "action": "approve operator",
+      "gas": 51210,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "deposit",
+      "gas": 864493,
+      "success": true,
+      "logCount": 30
+    },
+    {
+      "action": "request",
+      "gas": 504682,
+      "success": true,
+      "logCount": 9
+    },
+    {
+      "action": "revoke",
+      "gas": 29262,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "test inventory",
+      "gas": 52587,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "authorize wrap",
+      "gas": 46904,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "wrap",
+      "gas": 374973,
+      "success": true,
+      "logCount": 16
+    },
+    {
+      "action": "approve operator",
+      "gas": 51210,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "deposit",
+      "gas": 862337,
+      "success": true,
+      "logCount": 30
+    },
+    {
+      "action": "request",
+      "gas": 502526,
+      "success": true,
+      "logCount": 9
+    },
+    {
+      "action": "revoke",
+      "gas": 29262,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "close",
+      "gas": 1489211,
+      "success": true,
+      "logCount": 55
+    },
+    {
+      "action": "withdraw advance",
+      "gas": 608981,
+      "success": true,
+      "logCount": 24
+    },
+    {
+      "action": "withdraw C",
+      "gas": 597656,
+      "success": true,
+      "logCount": 23
+    },
+    {
+      "action": "test inventory",
+      "gas": 52587,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "authorize wrap",
+      "gas": 46904,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "wrap",
+      "gas": 374973,
+      "success": true,
+      "logCount": 16
+    },
+    {
+      "action": "approve operator",
+      "gas": 51210,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "deposit",
+      "gas": 859010,
+      "success": true,
+      "logCount": 30
+    },
+    {
+      "action": "short repayment attempt",
+      "gas": 1305878,
+      "success": true,
+      "logCount": 51
+    },
+    {
+      "action": "deposit",
+      "gas": 845186,
+      "success": true,
+      "logCount": 27
+    },
+    {
+      "action": "revoke",
+      "gas": 29262,
+      "success": true,
+      "logCount": 1
+    },
+    {
+      "action": "after top-up",
+      "gas": 1162193,
+      "success": true,
+      "logCount": 45
+    },
+    {
+      "action": "repeat",
+      "gas": 1162197,
+      "success": true,
+      "logCount": 45
+    },
+    {
+      "action": "withdraw",
+      "gas": 599802,
+      "success": true,
+      "logCount": 23
+    },
+    {
+      "action": "withdraw",
+      "gas": 593384,
+      "success": true,
+      "logCount": 23
+    },
+    {
+      "action": "withdraw",
+      "gas": 595528,
+      "success": true,
+      "logCount": 23
+    },
+    {
+      "action": "withdraw",
+      "gas": 573923,
+      "success": true,
+      "logCount": 22
+    },
+    {
+      "action": "withdraw residual",
+      "gas": 559847,
+      "success": true,
+      "logCount": 22
+    },
+    {
+      "action": "private paid handle",
+      "gas": 23452,
+      "success": true,
+      "logCount": 0
+    }
+  ],
+  "finalEncryptedPaymentHandle": "0x74bc752000b604a56faced9bb70b841ee6df8b6eaaff00000000000000610500"
+}

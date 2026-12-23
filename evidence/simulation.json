@@ -1,0 +1,29 @@
+{
+  "method": "eth_call only, no transactions, no persisted state or decrypted amounts",
+  "chainId": 97,
+  "blockNumber": "150093252",
+  "blockHash": "0x79f43a67ca751eb777faa8110a98376a5831186e0d6fe2b0aa239bebd5a9621f",
+  "results": [
+    {
+      "label": "positive",
+      "handles": [
+        "0x503a11075714e9e2790b54eec0d3b365a15da0f7e3ff00000000000000610500",
+        "0x6e9e72009889b76e524d97f9c8fb64bd6eae35fb70ff00000000000000610500"
+      ]
+    },
+    {
+      "label": "zero",
+      "handles": [
+        "0xf69d30c9f21fba33fcf85ddf37d6613c3b3c3ce4f4ff00000000000000610500",
+        "0xc9412a84e6e6f05713ecfba03187638befa8e388ebff00000000000000610500"
+      ]
+    },
+    {
+      "label": "insufficient",
+      "handles": [
+        "0x248968418b5d9e71aacbc066cbc180ba6e1e72f7e9ff00000000000000610500",
+        "0x3a7a2f4d65595548371094ffd075b9e8de8db0a05dff00000000000000610500"
+      ]
+    }
+  ]
+}

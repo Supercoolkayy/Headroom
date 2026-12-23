@@ -1,0 +1,10 @@
+{
+  "chainId": 97,
+  "utc": "2026-12-23T05:55:13.218Z",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "method": "Zama EIP-712 user read permit, in-memory Node wallet. No transaction or decryption request.",
+  "elapsedMs": 981,
+  "signatureAcceptedBySDK": true,
+  "scopeExcludedRegistry": true,
+  "freshSessionEmpty": true
+}

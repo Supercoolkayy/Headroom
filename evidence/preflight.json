@@ -1,0 +1,83 @@
+{
+  "chainId": 97,
+  "blockNumber": "150095507",
+  "blockHash": "0x3744521c8e25afaa0ee6dae76f68b30dd0c88ad58234cc932270e170e7e7f376",
+  "utc": "2026-12-23T05:25:09.000Z",
+  "contracts": [
+    {
+      "address": "0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43",
+      "bytes": 176,
+      "hash": "0xeaf4f83594315ed385f73c8af34a4946c9afc5eca1c74cac16ad29c6b64a2b48"
+    },
+    {
+      "address": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+      "bytes": 212,
+      "hash": "0x4dd1ec8423d73471628d29a7581964d9133e1b2ba7922f242d2a7466fc61af83"
+    },
+    {
+      "address": "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
+      "bytes": 4482,
+      "hash": "0x30c5c5fee30da7c6725cffb2af65daaa880f21c0cb60d62ad7d8e34ad714ae45"
+    },
+    {
+      "address": "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36",
+      "bytes": 170,
+      "hash": "0x864cc9ad53b338b82da1f7cab85ab0b3d5c8861acb422b6fec63cf36234f36a6"
+    },
+    {
+      "address": "0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB",
+      "bytes": 170,
+      "hash": "0x864cc9ad53b338b82da1f7cab85ab0b3d5c8861acb422b6fec63cf36234f36a6"
+    },
+    {
+      "address": "0xDd378841F0125656b97818d9d371e1027Df4c424",
+      "bytes": 170,
+      "hash": "0x864cc9ad53b338b82da1f7cab85ab0b3d5c8861acb422b6fec63cf36234f36a6"
+    },
+    {
+      "address": "0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08",
+      "bytes": 170,
+      "hash": "0x864cc9ad53b338b82da1f7cab85ab0b3d5c8861acb422b6fec63cf36234f36a6"
+    }
+  ],
+  "implementations": [
+    {
+      "address": "0x611A232746b0fE918F11Cb25864d26b18800204c",
+      "bytes": 6560,
+      "hash": "0x920850b2587f7f8671247c2989a325c68eef1f72b921736f3b7a968f1fce429b"
+    },
+    {
+      "address": "0xc2200ccdB8900A7678F0223528536332c2496795",
+      "bytes": 22346,
+      "hash": "0x6d98842582269352d60edda8eb3537701b4efbbfcbbab4b4081e454d0a1908be"
+    }
+  ],
+  "wrapper": {
+    "address": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "name": "Confidential USDC (Mock)",
+    "symbol": "cUSDCMock",
+    "decimals": 6
+  },
+  "plain": {
+    "address": "0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc",
+    "name": "USD Coin (Mock)",
+    "symbol": "USDCMock",
+    "decimals": 6
+  },
+  "linked": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+  "rate": "1",
+  "mapped": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "totalSupply": "184238147424432",
+  "operator": false,
+  "erc7984": true,
+  "selectors": [
+    "setOperator(address,uint48)",
+    "isOperator(address,address)",
+    "confidentialBalanceOf(address)",
+    "confidentialTransfer(address,bytes32)",
+    "confidentialTransferFrom(address,address,bytes32)",
+    "wrap(address,uint256)",
+    "underlying()",
+    "rate()"
+  ]
+}

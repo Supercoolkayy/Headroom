@@ -1,0 +1,18 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!**/node_modules",
+      "!!artifacts",
+      "!!cache",
+      "!!dist",
+      "!!test-results",
+      "!!src/generated",
+      "!!public",
+      "!!evidence",
+      "!!playwright-report"
+    ]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 110 },
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } }
+}
