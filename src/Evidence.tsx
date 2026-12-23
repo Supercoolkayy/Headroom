@@ -2,23 +2,26 @@ import run from "../evidence/rehearsal.json";
 import probe from "../evidence/browser-probe.json";
 import checks from "../evidence/checks.json";
 import { explorer } from "./chain";
-import { Row } from "./ui";
+import { Icon, Row } from "./ui";
 export default function Evidence() {
+  const calls = run.rows.filter((row) => row.success).length;
   return (
     <section className="evidence">
-      <hr />
       <h3>Verification notes</h3>
-      <details>
-        <summary>BNB testnet simulation</summary>
-        <Row
-          name="Successful calls"
-          value={String(run.rows.filter((row) => row.success).length) + " of " + run.rows.length}
-        />
+      <details name="evidence">
+        <summary>
+          <span>BNB testnet simulation</span>
+          <small>
+            {calls} of {run.rows.length} calls
+          </small>
+          <Icon name="down" />
+        </summary>
+        <Row name="Successful calls" value={calls + " of " + run.rows.length} />
         <Row name="Temporary blocks" value={String(run.simulatedBlocks)} />
         <Row name="Browser encryption · two inputs" value={(probe.ms / 1000).toFixed(3) + " s"} />
         <p>
-          The vault processed funding, a short payment, a top-up and a retry. The node discarded all state.
-          Returned handles do not reveal whether a payment succeeded.
+          A testnet node simulated funding, a short payment, a top-up and a retry. It discarded every change.
+          Only authorized participants can check private results.
         </p>
         <a target="_blank" rel="noreferrer" href={explorer + "/block/" + run.baseBlock}>
           Base block {run.baseBlock} ↗
@@ -27,21 +30,30 @@ export default function Evidence() {
           The link identifies the starting state. Simulations have no transaction receipts.
         </p>
       </details>
-      <details>
-        <summary>Local permission tests</summary>
-        <p>{checks.origin}</p>
+      <details name="evidence">
+        <summary>
+          <span>Local permission tests</span>
+          <small>Hardhat · 31337</small>
+          <Icon name="down" />
+        </summary>
+        <p className="muted">{checks.origin}</p>
         {checks.acl.map((line) => (
           <p className="testline" key={line}>
-            {line}
+            <Icon name="check" /> {line.replace(/^✔ /, "")}
           </p>
         ))}
         <Row name="Contract tests passed" value={String(checks.contracts)} />
         <Row name="Model and privacy tests passed" value={String(checks.model)} />
         <Row name="Browser tests passed" value={String(checks.browser)} />
         <p className="muted">
-          Repeat with pnpm test, pnpm model and pnpm browser. Signed testnet decryption remains unverified.
+          Run pnpm test, pnpm model and pnpm browser to repeat these checks. Signed testnet decryption remains
+          unverified.
         </p>
       </details>
+      <p className="muted">
+        These checks use a simulation and local tests. Live deployment and signed testnet decryption are still
+        pending.
+      </p>
     </section>
   );
 }

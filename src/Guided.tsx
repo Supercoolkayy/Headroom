@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
+import { Scenarios, StepGuide, Journey } from "./Journey";
 import { Book, example, U } from "./model";
 import { Statement, badgeFor, type Figures } from "./Statement";
 import {
@@ -12,6 +13,7 @@ import {
   Timeline,
   Modal,
   parse,
+  money,
   Row,
   type Review,
 } from "./ui";
@@ -36,11 +38,25 @@ export default function Guided() {
   const [review, ask] = useState<Review>();
   const [create, form] = useState(false);
   const [draft, input] = useState("10000");
+  const [guide, explain] = useState<number>();
+  const [resetting, confirmReset] = useState(false);
   const [notice, say] = useState("");
+  const [confirmation, advance] = useState(0);
+  useLayoutEffect(() => {
+    if (!confirmation) return;
+    const message = document.getElementById("result");
+    const primary = document.querySelector(".next-action .primary, .next-action .role-link");
+    if (!message || !primary) return;
+    // Keep the handoff and its next action together on short screens.
+    const overflow = primary.getBoundingClientRect().bottom + 32 - window.innerHeight;
+    if (overflow > 0) scrollBy(0, Math.min(overflow, message.getBoundingClientRect().top - 56));
+    message.focus({ preventScroll: true });
+  }, [confirmation]);
   const { book: b, id } = list[pos];
   const phase = phaseOf(b);
   const change = (i: number) => {
     ask(undefined);
+    explain(undefined);
     say("");
     if (i < 5) setRole(i);
     setView(i === 5 ? "public" : "deal");
@@ -53,6 +69,7 @@ export default function Guided() {
     scrollTo(0, 0);
   };
   const reset = () => {
+    confirmReset(false);
     setList(start());
     setPos(0);
     change(1);
@@ -62,6 +79,10 @@ export default function Guided() {
     setPos(list.length);
     change(who);
   };
+  const nextDesk = b.requests.findIndex((v, i) => i >= 2 && v === undefined);
+  const afterRequest = b.requests.findIndex((v, i) => i >= 2 && i !== role && v === undefined);
+  const orders = b.requests.slice(2).filter((x) => x !== undefined).length;
+  const replay = () => add(new Book(100n), 1);
   function commit() {
     if (!review) return;
     const { kind, amount = 0n } = review;
@@ -70,27 +91,35 @@ export default function Guided() {
     switch (kind) {
       case "withdraw":
         b.withdraw(i);
-        message = "Example withdrawal applied. Your available cash has been updated.";
+        message = money(amount) + " moved to your sample wallet.";
         break;
       case "confirm":
         b.open();
         i = 2;
+        message = "Funding is open. You’re now Desk A, the first funder.";
         break;
       case "deposit":
         b.deposit(i, amount);
-        message = "Example deposit applied.";
+        message = money(amount) + " added to your example balance.";
         break;
       case "request":
         b.order(i, amount / (100n * U));
-        if (i < 4 && b.requests[i + 1] === undefined) i++;
-        else if (b.requests.slice(2).every((x) => x !== undefined)) i = 1;
+        i = afterRequest < 0 ? 1 : afterRequest;
+        message =
+          roles[role] +
+          " submitted its request. " +
+          (i === 1
+            ? "You’re now the supplier. All three requests are ready to process."
+            : "Continue as " + roles[i] + ", the next funder.");
         break;
       case "cancel":
         b.cancel();
+        message = "Invoice cancelled. Funders can recover unused deposits.";
         break;
       case "close":
         b.close(true);
         i = 1;
+        message = "Requests processed. You’re viewing the supplier’s combined result.";
         break;
       case "settle": {
         const already = b.paid;
@@ -98,13 +127,14 @@ export default function Guided() {
         message = already
           ? "Already credited. This retry changed no balances."
           : b.paid
-            ? "Repayment credited. Switch to the supplier or a desk to see the proceeds."
-            : "Repayment submitted. No claims credited.";
+            ? "Repayment credited. Each participant can check their own proceeds."
+            : "The payment was short. Your funds are still here. Add the difference to try again.";
         break;
       }
     }
     change(i);
     say(message);
+    advance((n) => n + 1);
   }
   const f: Figures = {
     face: role < 2 ? b.face * 100n * U : undefined,
@@ -122,6 +152,59 @@ export default function Guided() {
   const badge = badgeFor(role, phase, f, b.requests[role] !== undefined);
   const pub = view === "public",
     current = pub ? 5 : role;
+  // The step indicator uses only this role’s own information.
+  const step =
+    phase === 1 || phase === 4
+      ? 0
+      : phase === 2
+        ? 1
+        : f.paid || f.credited > 0n
+          ? 4
+          : role === 0 || (role === 1 && !f.cash) || b.attempts > 0
+            ? 3
+            : 2;
+  const switchButton = (i: number, label: string) => (
+    <button type="button" className="role-link" onClick={() => change(i)}>
+      <Icon name="swap" />
+      {label}
+      <Icon />
+    </button>
+  );
+  const handoff =
+    phase === 4
+      ? undefined
+      : phase === 1 && role !== 1
+        ? switchButton(1, "Check terms as supplier")
+        : phase === 2 && nextDesk > 1 && (role < 2 || b.requests[role] !== undefined)
+          ? switchButton(nextDesk, "Continue as " + roles[nextDesk])
+          : phase === 3 && role === 0 && f.paid
+            ? switchButton(1, "View supplier proceeds")
+            : phase === 3 && role === 1 && !f.paid
+              ? switchButton(0, "Review as buyer")
+              : phase === 3 && role >= 2
+                ? switchButton(1, "View supplier statement")
+                : undefined;
+  const afterReview =
+    review &&
+    (
+      {
+        confirm: "Next, you’ll switch to Desk A to add funds and request a share.",
+        request:
+          afterRequest < 0
+            ? "Next, you’ll switch to the supplier to process all three requests."
+            : "Next, you’ll switch to " + roles[afterRequest] + " to make a separate request.",
+        close: "Next, you’ll see the combined result as the supplier.",
+        deposit:
+          role === 0
+            ? "The money stays in the vault until you release the full payment."
+            : "Next, choose the share of the invoice you want to buy.",
+        settle: f.paid
+          ? "This invoice has already been paid. A retry leaves all balances unchanged."
+          : (f.face ?? 0n) > f.cash
+            ? "Your balance is short. This attempt will leave the money in your vault."
+            : "Next, switch to the supplier to see the proceeds.",
+      } as Partial<Record<Review["kind"], string>>
+    )[review.kind];
   const goLive = (
     <a className="testlink" href="#/testnet">
       Open testnet <Icon />
@@ -129,7 +212,7 @@ export default function Guided() {
   );
   const actions = (
     <>
-      <button type="button" onClick={reset}>
+      <button type="button" onClick={() => confirmReset(true)}>
         Reset example
       </button>
       {goLive}
@@ -145,7 +228,7 @@ export default function Guided() {
       </span>
       <div className="switch">
         <label>
-          <span className="desktop">View as</span>
+          <span className="view-as">View as</span>
           <select aria-label="Switch view" value={current} onChange={(e) => change(Number(e.target.value))}>
             {roles.map((name, i) => (
               <option key={name} value={i}>
@@ -160,7 +243,9 @@ export default function Guided() {
     </>
   );
   const history = [
-    { title: pub ? "Deal opened" : "Invoice approved", date: "08 Dec 2026" },
+    { title: pub ? "Invoice registered" : "Invoice approved", date: "08 Dec 2026" },
+    ...(phase === 2 || phase === 3 ? [{ title: "Funding opened", date: "08 Dec 2026" }] : []),
+    ...(pub && orders ? [{ title: "Requests submitted", date: "Before cutoff" }] : []),
     ...(phase === 3
       ? [{ title: pub ? "Batch processed" : "Funding closed", date: "10 Dec 2026" }]
       : phase === 4
@@ -180,35 +265,25 @@ export default function Guided() {
       </span>
     </>
   );
-  const footer = (
-    <footer>
-      <strong>Guided example</strong>
-      <button type="button" onClick={() => add(new Book(100n), 1)}>
-        Replay from approval
-      </button>
-      <button type="button" onClick={() => add(example(10n), 4)}>
-        Try exact fit
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          const next = example();
-          next.withdraw(1);
-          next.deposit(0, 9900n * U);
-          next.settle();
-          add(next, 0);
-        }}
-      >
-        Try shortfall
-      </button>
-      <button type="button" onClick={register}>
-        All receivables <Icon />
-      </button>
-    </footer>
+  const scenarios = (
+    <Scenarios
+      register={view === "register" ? undefined : register}
+      replay={replay}
+      fit={() => add(example(10n), 4)}
+      partial={() => {
+        const next = example();
+        next.withdraw(1);
+        next.deposit(0, 9900n * U);
+        next.settle();
+        add(next, 0);
+      }}
+    />
   );
   return (
     <Frame
       strip={strip}
+      inRegister={view === "register"}
+      help={pub ? undefined : () => explain(Math.min(step, 3))}
       menu={
         <div
           className="stack"
@@ -226,18 +301,30 @@ export default function Guided() {
     >
       {view === "register" ? (
         <Register
+          sample
+          amountLabel={role < 2 ? "Invoice amount" : "Your share"}
           entries={list.map(({ book, id }, i) => ({
             id,
-            stage: badgeFor(role, phaseOf(book)),
+            stage:
+              role >= 2 && book.stage === "closed" && book.requests[role] !== undefined
+                ? book.claim[role]
+                  ? "Allocated"
+                  : "No allocation"
+                : role < 2 && book.paid
+                  ? "Repayment credited"
+                  : badgeFor(role, phaseOf(book)),
             select: () => {
               setPos(i);
               change(role);
             },
             due,
             other: names[role === 0 ? 1 : 0],
-            amount: role < 2 ? book.face * 100n * U : book.claim[role],
+            amount: role < 2 ? book.face * 100n * U : book.stage === "closed" ? book.claim[role] : undefined,
           }))}
-          create={() => form(true)}
+          create={() => {
+            input("10000");
+            form(true);
+          }}
         />
       ) : pub ? (
         <>
@@ -247,13 +334,16 @@ export default function Guided() {
             register={register}
             meta={
               <>
-                Example activity <i>/</i> No wallet connected
+                Read only <i>/</i> What anyone can see
               </>
             }
           />
           <div className="grid public">
             <section className="paper">
-              <h2>Visible activity</h2>
+              <h2>
+                <Icon name="clock" />
+                Visible activity
+              </h2>
               <Timeline items={history} />
               <hr />
               <p className="muted">
@@ -264,15 +354,16 @@ export default function Guided() {
                     : "The invoice amount is visible only to the buyer and supplier."}
               </p>
             </section>
-            <aside className="action">
-              <h3>
-                <Icon name="lock" /> Encrypted amounts
-              </h3>
+            <aside className="action privacy-aside">
+              <div className="folio">
+                <Icon name="lock" /> Privacy
+              </div>
+              <h3>Encrypted amounts</h3>
               <p>
-                Public activity can show addresses and timing. Positions and payment amounts are hidden from
-                this view.
+                An observer can see addresses and timing. The invoice amount, individual purchases and cash
+                balances stay hidden.
               </p>
-              <div className="actions dockable">
+              <div className="actions">
                 <button className="primary" type="button" onClick={() => change(role)}>
                   Back to guided example <Icon />
                 </button>
@@ -280,7 +371,7 @@ export default function Guided() {
               </div>
             </aside>
           </div>
-          <Note>This sample has no explorer links. Open testnet to inspect real records.</Note>
+          <Note>This example has no explorer links. Only confirmed testnet transactions have receipts.</Note>
         </>
       ) : (
         <>
@@ -292,7 +383,9 @@ export default function Guided() {
                 ? "Invoice to " + names[0]
                 : role === 0
                   ? phase === 3
-                    ? "Review repayment"
+                    ? f.paid
+                      ? "Payment complete"
+                      : "Review repayment"
                     : "Review payable"
                   : "Your funding request"
             }
@@ -302,57 +395,63 @@ export default function Guided() {
             meta={
               <>
                 <span className="desktop">
-                  {role === 1 ? "You’re the supplier" : role === 0 ? "You’re the buyer" : roles[role]}
+                  {role === 1
+                    ? "You’re the supplier"
+                    : role === 0
+                      ? "You’re the buyer"
+                      : "You’re funding as " + roles[role]}
                   <i>/</i>
-                  {role === 1 ? "Approved 08 Dec 2026" : role === 0 ? "Supplier · " + names[1] : names[role]}
+                  {role === 1 ? names[1] : role === 0 ? "Supplier · " + names[1] : names[role]}
                   <i>/</i>
                   {role > 1 ? "Payment due" : "Due"} {due}
                 </span>
                 <span className="mobile">
-                  {role === 1 ? "Buyer · " + names[0] : names[role]} <i>/</i> {due}
+                  {role === 1 ? names[0] : names[role]} <i>/</i> Due {due}
                 </span>
               </>
             }
             record={record}
           />
+          {phase !== 4 && <Journey current={step} show={explain} replay={replay} />}
           {notice && (
-            <p className="notice" role="status">
-              {notice}
+            <p className="notice" role="status" tabIndex={-1} id="result">
+              <Icon name="check" />
+              <span>{notice}</span>
+              <button type="button" aria-label="Dismiss notice" onClick={() => say("")}>
+                <Icon name="close" />
+              </button>
             </p>
           )}
           <Statement
             depositDefault="6000"
             suggested={role === 4 ? "2000" : role === 3 ? "3000" : "6000"}
-            key={[pos, role, phase, b.attempts, b.deposited[role]].join("-")}
+            key={[pos, role, phase, b.attempts, role === 0 ? b.cash[0] : undefined].join("-")}
             role={role}
             phase={phase}
             items={history}
             expired={false}
             due={true}
-            orders={b.requests.filter((x) => x !== undefined).length}
+            orders={orders}
+            handoff={handoff}
+            compare={role === 1 && phase === 3 ? () => change(4) : undefined}
             attempts={b.attempts}
             submitted={b.requests[role] !== undefined}
             fig={f}
             record={record}
             review={ask}
             extra={
-              <>
-                {phase === 2 && b.requests.slice(2).some((v) => v === undefined) && (
-                  <button type="button" className="link" onClick={() => ask({ kind: "close" })}>
-                    Skip to cutoff and process <Icon />
-                  </button>
-                )}
-                {phase === 3 && role === 1 && !b.paid && (
-                  <button className="link" type="button" onClick={() => change(0)}>
-                    Review as buyer <Icon />
-                  </button>
-                )}
-              </>
+              phase === 2 &&
+              nextDesk > 1 && (
+                <button type="button" className="link" onClick={() => ask({ kind: "close" })}>
+                  Skip to cutoff and process <Icon />
+                </button>
+              )
             }
           />
           {review && (
             <ReviewDialog
               review={review}
+              next={afterReview}
               close={() => ask(undefined)}
               commit={commit}
               source={review.kind === "withdraw" ? "Invoice vault" : names[role]}
@@ -365,16 +464,50 @@ export default function Guided() {
           )}
         </>
       )}
-      {!pub && footer}
+      {!pub && scenarios}
+      {guide !== undefined && !pub && (
+        <StepGuide
+          index={guide}
+          show={explain}
+          close={() => explain(undefined)}
+          replay={replay}
+          visit={change}
+          desk={nextDesk > 1 ? nextDesk : undefined}
+          phase={phase}
+          stepNow={step}
+        />
+      )}
+      {resetting && (
+        <Modal title="Reset this example?" kicker="Guided example" close={() => confirmReset(false)}>
+          <p>
+            Start again with the original supplier statement. This removes any sample invoices you added and
+            clears your example actions.
+          </p>
+          <div className="confirm-row">
+            <button type="button" className="outline" onClick={() => confirmReset(false)}>
+              Keep working
+            </button>
+            <button type="button" className="primary" onClick={reset}>
+              Reset now <Icon name="cycle" />
+            </button>
+          </div>
+        </Modal>
+      )}
       {create && (
-        <Modal title="New payable" close={() => form(false)}>
-          <p>Approve a new fictional payable in the buyer view.</p>
+        <Modal title="New payable" kicker="Buyer · Sample data" close={() => form(false)}>
+          <p>
+            Enter the amount Fenwick owes. You’ll switch to Alder Works to check the terms before funding
+            opens.
+          </p>
           <Row name="Buyer" value={names[0]} />
           <Row name="Supplier" value={names[1]} />
           <Row name="Payment due" value={due} />
           <label>
-            Approved face · multiples of 100
+            Invoice amount · cUSDCMock
             <input value={draft} inputMode="numeric" onChange={(e) => input(e.target.value)} />
+            <small className={parse(draft, true) ? "" : "attention"}>
+              Enter a multiple of 100, up to 1,000,000.
+            </small>
           </label>
           <button
             className="primary"

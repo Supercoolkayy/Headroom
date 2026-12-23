@@ -1,0 +1,400 @@
+.work-app {
+  min-height: 100dvh;
+  background: #f9f8f2;
+  --vellum: #faf6ec;
+  --evergreen: #0b3c2e;
+  --rule: #d9ded3;
+}
+.skip-work:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.work-app .skip-work:focus {
+  background: white;
+  padding-inline: 20px;
+}
+.desk-view:focus {
+  outline: none;
+}
+.work-app .strip {
+  background: var(--evergreen);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.work-app :focus-visible {
+  scroll-margin-block: 64px;
+}
+.work-app .strip select:focus-visible {
+  outline-color: #d2efae;
+}
+.work-app .strip select option {
+  background: var(--evergreen);
+  color: white;
+}
+.work-app .notice:focus {
+  outline: none;
+}
+.work-app .live-feedback {
+  scroll-margin-top: 55px;
+}
+.work-app header {
+  background: var(--vellum);
+  border: 0;
+}
+.work-app header .wrap {
+  height: 78px;
+  gap: clamp(30px, 5cqw, 78px);
+  border-bottom: 1px solid #e2e2d5;
+}
+.work-app nav {
+  gap: 32px;
+}
+.work-app nav button {
+  font-size: 14px;
+  gap: 9px;
+}
+.guide-button svg,
+.work-app nav svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.65;
+}
+.guide-button {
+  color: var(--pine);
+  gap: 7px;
+  margin-left: auto;
+  font-weight: 550;
+}
+.guide-button + .profile {
+  margin-left: -30px;
+}
+.work-app .profile {
+  gap: 12px;
+}
+.work-app .profile strong {
+  font-weight: 610;
+}
+.work-app .profile small {
+  font-size: 12px;
+}
+.work-app .avatar {
+  background: #dbe7d8;
+  width: 38px;
+  height: 38px;
+  font:
+    15px "DM Mono",
+    monospace;
+}
+.work-app .primary,
+.work-app .outline {
+  border-radius: 999px;
+  padding-inline: 21px;
+  gap: 12px;
+}
+.work-app input {
+  border-radius: 10px;
+  min-height: 46px;
+}
+.work-app .link {
+  font-weight: 570;
+}
+.work-app .intro {
+  position: relative;
+  isolation: isolate;
+  margin: 0 calc((100% - 100cqw) / 2) 24px;
+  padding: 27px max((100cqw - 1216px) / 2, 48px) 34px;
+  background: var(--vellum);
+  overflow: hidden;
+  border-bottom: 1px solid var(--rule);
+}
+.hills {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(56cqw, 704px);
+  z-index: -1;
+  pointer-events: none;
+  background: url("/flight.webp") right 38% / 100% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 47%);
+  mix-blend-mode: multiply;
+}
+.intro .crumb {
+  gap: 14px;
+  min-height: 26px;
+  margin-bottom: 11px;
+}
+.intro .crumb i {
+  margin: 0 0 0 14px;
+  color: #92a18e;
+}
+.intro .crumb button {
+  font-size: 13px;
+  color: #405d4c;
+  font-weight: 490;
+}
+.intro .crumb code,
+.folio {
+  font:
+    12px / 1.5 "DM Mono",
+    monospace;
+  color: #256345;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.intro .badge {
+  font-weight: 550;
+  font-size: 12px;
+  border-radius: 24px;
+  padding: 4px 11px;
+  line-height: 1.45;
+  background: #dfecdd;
+}
+.intro .badge.warn {
+  background: #fae8c9;
+}
+.intro .badge:before {
+  width: 5px;
+  height: 5px;
+}
+.intro .title h1 {
+  font-size: clamp(36px, 3.45cqw, 50px);
+  font-weight: 570;
+  line-height: 1.12;
+  color: var(--forest);
+  letter-spacing: -0.053em;
+}
+.intro .title em {
+  font: italic 1.16em / 0.96 var(--serif);
+  color: #1c6346;
+  letter-spacing: -0.023em;
+}
+.intro .title h1 .desktop,
+.intro .title h1 .mobile {
+  display: inline;
+}
+.intro .title h1 .mobile {
+  display: none;
+}
+.intro .meta {
+  margin-top: 13px;
+  line-height: 1.5;
+  color: #3d5548;
+  max-width: 65%;
+  font-size: 15px;
+}
+.intro .meta i {
+  margin: 0 12px;
+  color: #93a294;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-app dialog[open],
+  .desk-view .notice,
+  .next-action {
+    animation: arrive 0.16s ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.94;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+@container page (max-width: 1100px) {
+  .work-app .intro {
+    padding-inline: 32px;
+  }
+  .work-app header .wrap {
+    gap: 33px;
+  }
+  .work-app nav {
+    gap: 21px;
+  }
+  .guide-button + .profile {
+    margin-left: -6px;
+  }
+  .work-app .profile .desktop {
+    gap: 10px;
+  }
+}
+@container page (max-width: 900px) {
+  .work-app header .wrap {
+    gap: 22px;
+    height: 65px;
+  }
+  .guide-button + .profile {
+    margin-left: -10px;
+  }
+  .switch label {
+    gap: 4px;
+  }
+  .view-as {
+    font-size: 12px;
+  }
+  .strip .switch select {
+    padding-left: 8px;
+    color: white;
+  }
+  .work-app .intro {
+    padding: 22px 24px 26px;
+    margin-bottom: 18px;
+  }
+  .hills {
+    width: 54cqw;
+    background-position: right 41%;
+  }
+  .intro .title h1 .desktop {
+    display: none;
+  }
+  .intro .title h1 .mobile {
+    display: inline;
+  }
+  .intro .title h1 {
+    font-size: clamp(31px, 5.1cqw, 40px);
+  }
+  .intro .meta {
+    font-size: 14px;
+  }
+}
+@container page (max-width: 700px) {
+  .work-app .intro {
+    padding: 21px 23px 24px;
+  }
+  .hills {
+    width: 59cqw;
+    right: -4%;
+    background-size: auto max(100%, 32cqw);
+    background-position: 95% 28%;
+  }
+  .intro .meta {
+    font-size: 13px;
+    line-height: 1.5;
+    max-width: 72%;
+  }
+  .intro .title h1 {
+    font-size: 34px;
+  }
+}
+@container page (max-width: 620px) {
+  .work-app .intro {
+    padding-inline: 20px;
+    margin-bottom: 16px;
+  }
+  .intro .title h1 {
+    font-size: clamp(28px, 6.8cqw, 33px);
+  }
+  .intro .crumb {
+    margin-bottom: 10px;
+    gap: 11px;
+  }
+  .intro .meta {
+    margin-top: 10px;
+    font-size: 13px;
+    max-width: 90%;
+  }
+  .intro .meta i {
+    margin: 0 7px;
+  }
+  .intro .badge {
+    display: inline-flex;
+    font-size: 11px;
+  }
+  .work-app .desk-view {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+@container page (max-width: 515px) {
+  .work-app .intro {
+    padding: 18px 20px 26px;
+  }
+  .hills {
+    width: 54cqw;
+    right: -4%;
+    background-size: auto 100%;
+    background-position: 100% bottom;
+    mask-image: linear-gradient(90deg, transparent 4%, black 65%);
+  }
+  .intro .meta {
+    font-size: 12px;
+    max-width: 68%;
+  }
+  .intro .meta .mobile {
+    display: block;
+  }
+  .work-app .intro .meta i {
+    margin: 0 5px;
+  }
+  .intro .meta:has(.mobile) {
+    max-width: 69%;
+  }
+  .intro .title h1 {
+    font-size: clamp(25px, 7.1cqw, 32px);
+  }
+  .work-app .intro .meta .mobile i {
+    font-size: 0;
+    display: block;
+    margin: 3px 0;
+  }
+}
+@container page (max-width: 385px) {
+  .view-as {
+    display: none;
+  }
+  .work-app .intro {
+    padding-inline: 16px;
+  }
+  .work-app .wrap {
+    width: calc(100% - 32px);
+  }
+  .guide-button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .work-app header .wrap {
+    gap: 16px;
+  }
+  .work-app .brand {
+    font-size: 21px;
+  }
+  .intro .title h1 {
+    font-size: 24px;
+  }
+  .intro .crumb code {
+    font-size: 11px;
+  }
+}
+@media (max-height: 755px) {
+  .desk-view dialog .confirm-row {
+    position: sticky;
+    bottom: -20px;
+    margin: 0 -6px -20px;
+    padding: 11px 6px 20px;
+    background: #fffef9;
+    border-top: 1px solid var(--line);
+  }
+  .work-app dialog {
+    scroll-padding-bottom: 84px;
+  }
+}
+@container page (max-width: 515px) {
+  .work-app .hills {
+    mask-image: linear-gradient(90deg, transparent 6%, #0005 36%, black 58%);
+  }
+  .work-app .meta:not(:has(.mobile)) {
+    max-width: 60%;
+  }
+}
+@container page (max-width: 355px) {
+  .work-app .hills {
+    mask-image: linear-gradient(90deg, transparent 23%, black 69%);
+  }
+  .work-app .intro .title h1 {
+    font-size: 23px;
+  }
+}

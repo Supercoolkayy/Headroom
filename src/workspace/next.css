@@ -1,0 +1,247 @@
+.desk-view .action {
+  border-radius: 18px;
+}
+.desk-view .action {
+  background: var(--evergreen) url("/engraving.svg") right top / 60% auto no-repeat;
+  color: #fbfcf7;
+  padding: 25px 28px 22px;
+  align-self: start;
+}
+.action .folio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #c4e3b8;
+  margin-bottom: 20px;
+  letter-spacing: 0.1em;
+  font-size: 11px;
+}
+.role-link svg {
+  width: 17px;
+}
+.action .folio svg {
+  width: 21px;
+  height: 21px;
+}
+.desk-view .action h3 {
+  font-size: 21px;
+  letter-spacing: -0.028em;
+  color: inherit;
+  font-weight: 540;
+}
+.desk-view .action h3:has(+ .amount) {
+  font-size: 16px;
+  letter-spacing: -0.015em;
+  color: #ecf4e6;
+}
+.desk-view .action .amount {
+  margin: 6px 0 14px;
+  gap: 4px 12px;
+}
+.desk-view .action .amount b {
+  font-size: clamp(36px, 3.65cqw, 52px);
+  color: #fffdf2;
+  font-weight: 550;
+  letter-spacing: -0.055em;
+}
+.desk-view .action p {
+  color: #e4efe3;
+  margin: 12px 0 20px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.desk-view .action .primary {
+  color: var(--forest);
+  background: #d2efae;
+  padding-inline: 22px;
+  min-height: 50px;
+}
+.desk-view .action .primary:enabled:hover {
+  background: #ebffce;
+}
+.desk-view .action .outline {
+  background: #fffdf2;
+  color: var(--pine);
+}
+.desk-view .action small,
+.desk-view .action .actions small {
+  color: #c6dcca;
+}
+.desk-view .action .attention {
+  color: #ffda9e;
+}
+.desk-view .action label .attention {
+  display: block;
+  margin-top: 6px;
+}
+.desk-view .action .line,
+.desk-view .action summary,
+.desk-view .action .line span,
+.desk-view .action a:not(.primary) {
+  color: #edf5ea;
+}
+.desk-view .action input {
+  color: var(--forest);
+  font-size: 17px;
+  font-weight: 510;
+  padding: 11px 14px;
+  border: 1px solid #c7d4c7;
+}
+.desk-view .action input:focus-visible {
+  outline-color: #d5f3a4;
+}
+.desk-view .action label {
+  margin: 0 0 7px;
+  font-size: 14px;
+  font-weight: 480;
+}
+.desk-view .action .actions {
+  margin-top: 12px;
+}
+.desk-view .action .actions p {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.desk-view .action .line {
+  padding: 0 0 6px;
+  min-height: 28px;
+  font-size: 14px;
+}
+.desk-view .action .line span + span {
+  font-size: 17px;
+  font-weight: 600;
+}
+.action .role-link {
+  color: #f2fbe9;
+  gap: 10px;
+  width: 100%;
+  border-top: 1px solid #ffffff35;
+  padding-top: 13px;
+  margin-top: 14px;
+  font-weight: 540;
+  font-size: 14px;
+}
+.role-link svg:last-child {
+  margin-left: auto;
+}
+.desk-view .action:not(:has(.actions)) .role-link {
+  color: var(--forest);
+  background: #d2efae;
+  border-radius: 999px;
+  min-height: 48px;
+  padding: 0 19px;
+  border: 0;
+  margin: 0;
+}
+.desk-view .action:not(:has(.actions)) .role-link svg:first-child {
+  display: none;
+}
+.public .privacy-aside:before {
+  content: "";
+  display: block;
+  height: 120px;
+  margin: -25px -28px 22px;
+  background: url("/envelope.webp") center 52% / cover;
+  border-radius: 18px 18px 0 0;
+}
+.desk-view .privacy-aside .folio {
+  display: none;
+}
+@container page (max-width: 1100px) {
+  .desk-view .action {
+    padding: 23px 22px 18px;
+  }
+  .public .privacy-aside:before {
+    margin: -23px -22px 18px;
+  }
+}
+@container page (max-width: 900px) {
+  .desk-view .buyer .action {
+    order: -1;
+  }
+  .desk-view .role-link {
+    margin-top: 11px;
+    padding-top: 10px;
+  }
+  .desk-view .action .folio {
+    margin-bottom: 14px;
+  }
+  .desk-view .action .amount b {
+    font-size: 42px;
+  }
+  .desk-view .action p {
+    margin: 9px 0 16px;
+  }
+  .desk-view .action .actions {
+    gap: 9px;
+  }
+  .desk-view .action .primary {
+    min-height: 47px;
+  }
+  .desk-view .action .actions small {
+    font-size: 12px;
+  }
+}
+@container page (max-width: 620px) {
+  .desk-view .action {
+    border-radius: 15px;
+    padding: 19px 18px 16px;
+  }
+  .public .privacy-aside:before {
+    margin: -19px -18px 18px;
+    border-radius: 15px 15px 0 0;
+  }
+  .desk-view .action .amount b {
+    font-size: clamp(32px, 10.4cqw, 42px);
+  }
+  .desk-view .action .folio {
+    font-size: 10.5px;
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+  .action .folio svg {
+    width: 18px;
+    height: 18px;
+  }
+  .desk-view .action .amount {
+    margin: 4px 0 9px;
+    gap: 6px;
+  }
+  .desk-view .action p {
+    font-size: 14px;
+    margin: 10px 0 16px;
+  }
+  .desk-view .action .actions {
+    gap: 8px;
+  }
+  .desk-view .action h3 {
+    font-size: 18px;
+  }
+  .desk-view .action h3:has(+ .amount) {
+    font-size: 15px;
+  }
+  .desk-view .action label {
+    display: block;
+    margin: 0 0 4px;
+  }
+  .desk-view .action label input {
+    width: 100%;
+    min-height: 46px;
+  }
+  .desk-view .action .role-link {
+    font-size: 13px;
+    min-height: 44px;
+  }
+}
+@container page (max-width: 385px) {
+  .desk-view .action .amount b {
+    font-size: 32px;
+  }
+}
+@container page (max-width: 515px) {
+  .desk-view .action .amount b {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}

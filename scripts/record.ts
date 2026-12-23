@@ -75,7 +75,10 @@ try {
     8,
     "Alder needs cash before its invoice is due. Two funders can help without seeing each other’s share.",
   );
+  await click("Guide");
+  await click("Funding");
   await shot(7, "How does Headroom stop a third funder from buying more than remains?");
+  await p.keyboard.press("Escape");
   await click("Replay from approval");
   await shot(
     10,
@@ -109,7 +112,7 @@ try {
     13,
     "Headroom checks each request against the encrypted balance. A and B both fit. Alder can withdraw 8,820 today and keeps a claim for 1,000.",
   );
-  await role(4);
+  await click("See Desk C’s view");
   await shot(
     11,
     "C’s request must fit in full. It costs C nothing when it doesn’t fit, and the entire 6,000 deposit is available immediately.",
@@ -137,7 +140,7 @@ try {
   await p.close();
   p = deskPage;
   await apply("Review withdrawal");
-  await role(0);
+  await click("Review as buyer");
   await shot(
     8,
     "Fenwick makes one payment for the whole invoice. The buyer cannot see how much each funder bought.",
@@ -154,7 +157,7 @@ try {
   );
   await apply("Retry allocation");
   await shot(5, "Trying again leaves every balance unchanged.");
-  await role(1);
+  await click("View supplier proceeds");
   await shot(
     8,
     "Alder withdrew 8,820 and can now take another 1,000. That brings the total to 9,820. Financing the invoice cost 180.",

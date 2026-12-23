@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Plane } from "./Brand";
 import {
   Amount,
   Icon,
@@ -7,6 +8,7 @@ import {
   Row,
   Timeline,
   money,
+  unit,
   parse,
   roles,
   type Activity,
@@ -43,6 +45,8 @@ export type Context = {
   read?: () => void;
   approved?: boolean;
   extra?: ReactNode;
+  handoff?: ReactNode;
+  compare?: () => void;
   locked?: boolean;
 };
 export function Statement(ctx: Context) {
@@ -63,7 +67,8 @@ export function Statement(ctx: Context) {
     extra,
     locked,
   } = ctx;
-  const [input, setInput] = useState<string>();
+  const [draft, edit] = useState<{ value: string; deposited?: bigint }>();
+  const setInput = (value: string) => edit({ value, deposited: f?.deposited });
   const [order, setOrder] = useState(ctx.suggested ?? "");
   const seller = role === 1,
     buyer = role === 0,
@@ -89,15 +94,31 @@ export function Statement(ctx: Context) {
   const allocation = button("Review repayment", { kind: "settle" });
   const first = phase === 0 && buyer;
   const funding = (desk && open && !expired && !submitted) || (buyer && closed && !f?.paid);
-  const planned =
-    input ??
-    (live ? "" : first ? "" : buyer ? money(shortfall).replaceAll(",", "") : (ctx.depositDefault ?? ""));
-  const amount = parse(planned, first);
   const quantity = parse(order, true);
+  const cost = quantity === undefined ? undefined : (quantity * 98n) / 100n;
+  const unfunded = !!f && cost !== undefined && cost > f.cash;
+  const suggestedDeposit = buyer ? shortfall : unfunded && cost && f.cash ? cost - f.cash : undefined;
+  const planned =
+    draft && draft.deposited === f?.deposited
+      ? draft.value
+      : live || first
+        ? ""
+        : suggestedDeposit !== undefined
+          ? money(suggestedDeposit).replaceAll(",", "")
+          : f?.cash
+            ? ""
+            : (ctx.depositDefault ?? "");
+  const amount = parse(planned, first);
+  const room = 10000000n * unit - (f?.deposited ?? 0n);
+  const overCap = !first && amount !== undefined && amount > room;
+  const insufficient = !first && f?.wallet !== undefined && amount !== undefined && amount > f.wallet;
   const box = (label: string, value: string, set: (s: string) => void, lots = false) => (
     <label>
       {label}
       <input
+        autoComplete="off"
+        aria-label={label}
+        aria-invalid={!!value && (!parse(value, lots) || (!lots && overCap))}
         inputMode="decimal"
         value={value}
         placeholder={lots ? "Multiples of 100" : "cUSDCMock"}
@@ -105,7 +126,9 @@ export function Statement(ctx: Context) {
       />
       {!!value && !parse(value, lots) && (
         <small className="attention">
-          {lots ? "Enter whole lots of 100 up to 1,000,000." : "Enter up to 10,000,000 with six decimals."}
+          {lots
+            ? "Use a multiple of 100 from 100 to 1,000,000."
+            : "Enter more than 0 and up to 10,000,000, with at most six decimals."}
         </small>
       )}
     </label>
@@ -113,14 +136,14 @@ export function Statement(ctx: Context) {
   const closedNotice =
     expired && open && orders < 3
       ? "The window has ended. Missing requests count as zero."
-      : "Process once in the order A, B, C.";
+      : "All three requests are in. Check them in order, from Desk A to Desk C. Each must fit in full.";
   let action: ReactNode;
   let text: ReactNode;
   let amountTitle = pending ? "Locked until processing" : "Available to withdraw";
   let focal = f?.cash;
   if (live && !f) {
     amountTitle = "Private statement";
-    text = "Sign a read permit to see the values this wallet may access.";
+    text = "Sign a read permit to reveal only this wallet’s amounts. Reading moves no funds.";
     action = (
       <button type="button" disabled={disabled} className="primary" onClick={read}>
         Read my amounts <Icon />
@@ -129,12 +152,15 @@ export function Statement(ctx: Context) {
   } else if (!f) {
     return null;
   } else if (phase === 4) {
-    text = "This payable was cancelled.";
+    text =
+      f.cash > 0n
+        ? "The invoice was cancelled. You can take back your unused funds."
+        : "This invoice is closed. No further action is needed.";
     action = f.cash > 0n && withdraw;
   } else if (first && !expired) {
     amountTitle = "Approve the payable";
     focal = undefined;
-    text = "Use whole face lots of 100. Review before sending.";
+    text = "Enter the full invoice amount in multiples of 100. You’ll review it before sending.";
     action = (
       <>
         {box("Invoice face", planned, setInput, true)}
@@ -142,10 +168,10 @@ export function Statement(ctx: Context) {
       </>
     );
   } else if (phase === 1 && seller && !expired) {
-    amountTitle = "Proposed face";
+    amountTitle = "Check the invoice amount";
     focal = f.face;
     text = f.face
-      ? "Check the face and dates. Opening funding locks the terms."
+      ? "If the amount and due date match your invoice, open funding to the three desks."
       : "Outside supported limits. Cancel this proposal.";
     action = !!f.face && button("Review terms", { kind: "confirm", amount: f.face });
   } else if (phase < 2) {
@@ -157,37 +183,71 @@ export function Statement(ctx: Context) {
         ? "The buyer must approve the invoice."
         : "The supplier must check the approved terms.";
   } else if (open && (orders === 3 || expired)) {
+    amountTitle = "Process the requests";
+    focal = undefined;
     text = closedNotice;
     action = button("Process batch", { kind: "close" });
   } else if (pending) {
-    text = "Your request is in. Your credit stays locked until the batch is processed.";
+    text = "Your request is in. This deposit stays locked until all requests are processed.";
   } else if (buyer && closed && f.paid) {
-    text = "Repayment credited. Any excess remains yours.";
-    action = f.cash > 0n ? withdraw : button("Retry allocation", { kind: "settle" });
+    amountTitle = f.cash > 0n ? "Available to withdraw" : "Payment complete";
+    if (!f.cash) focal = undefined;
+    text =
+      f.cash > 0n
+        ? "The invoice has been paid. Your surplus is available to withdraw."
+        : "The vault has divided the payment. There’s nothing left for you to pay.";
+    action = f.cash > 0n ? withdraw : undefined;
   } else if (buyer && closed && shortfall === 0n) {
-    text = due ? "The vault can now allocate one full repayment." : "You can allocate payment at maturity.";
+    amountTitle = "Ready for repayment";
+    focal = f.face;
+    text = due
+      ? "Release the full invoice payment. Headroom divides it among the supplier and funders."
+      : "You can release payment on the due date.";
     action = due && allocation;
   } else if (funding) {
     const needsMoney = buyer || !f.cash;
-    amountTitle = buyer ? "Before you continue" : needsMoney ? "Fund your request" : "Available credit";
-    if (buyer) focal = undefined;
-    text = buyer
-      ? "Add the remaining " + money(shortfall) + " first. You can then allocate the repayment in one step."
+    amountTitle = buyer
+      ? f.cash > 0n
+        ? "Top up your payment"
+        : "Fund the repayment"
       : needsMoney
-        ? "Only funded requests can be allocated."
-        : "You can make one request. Review it before the window closes.";
+        ? "Add funds to the vault"
+        : "Available to spend";
+    if (needsMoney) focal = undefined;
+    text = buyer
+      ? "Add " +
+        money(shortfall) +
+        (f.cash > 0n ? " more" : "") +
+        " to cover the invoice. You’ll review the payment separately."
+      : needsMoney
+        ? live
+          ? "Deposit enough to cover your purchase. Next, choose your invoice share."
+          : "Use the suggested deposit or enter your own. Next, choose your invoice share."
+        : "Pay 98 per 100 of the invoice. You can make one request, in multiples of 100.";
     const add = (
       <>
         {!buyer && box("Add cUSDCMock", planned, setInput)}
-        {live && !approved
-          ? button("Review operator access", { kind: "approve" })
-          : button(
-              buyer && f.cash > 0n ? "Review top-up" : "Review deposit",
-              { kind: "deposit", amount },
-              false,
-              !amount || (f.wallet !== undefined && amount > f.wallet),
-            )}
-        {f.wallet !== undefined && amount !== undefined && amount > f.wallet && (
+        {overCap && (
+          <p className="attention" role="alert">
+            {room > 0n
+              ? "You can add at most " + money(room) + " more."
+              : "You’ve reached the deposit limit for this invoice. Withdrawals do not reset it."}
+          </p>
+        )}
+        {live && !approved ? (
+          <>
+            <p>Authorize the vault before depositing. You can revoke access at any time.</p>
+            {button("Review operator access", { kind: "approve" }, false, overCap || insufficient)}
+          </>
+        ) : (
+          button(
+            buyer && f.cash > 0n ? "Review top-up" : "Review deposit",
+            { kind: "deposit", amount },
+            false,
+            !amount || overCap || insufficient,
+          )
+        )}
+        {insufficient && (
           <p className="attention">Insufficient test tokens. Wrap USDCMock before depositing.</p>
         )}
       </>
@@ -196,10 +256,18 @@ export function Statement(ctx: Context) {
       add
     ) : (
       <>
-        {box("Requested face", order, setOrder, true)}
-        <Row name="If filled, pay" value={quantity === undefined ? undefined : (quantity * 98n) / 100n} />
-        {button("Review request", { kind: "request", amount: quantity }, false, !quantity)}
-        <details>
+        {box("Requested face value", order, setOrder, true)}
+        <div aria-live="polite">
+          <Row name="You pay if filled" value={cost ?? "—"} />
+          {unfunded && cost !== undefined && (
+            <p className="attention">
+              This costs {money(cost - f.cash)} more than your balance. Add funds below or request a smaller
+              share.
+            </p>
+          )}
+        </div>
+        {button("Review request", { kind: "request", amount: quantity }, false, !quantity || unfunded)}
+        <details key={String(f.deposited)}>
           <summary>Add funds</summary>
           {add}
         </details>
@@ -208,22 +276,34 @@ export function Statement(ctx: Context) {
   } else if (closed) {
     text = seller
       ? f.paid
-        ? "The buyer paid the invoice in full."
+        ? f.cash > 0n
+          ? "The buyer paid in full. Your remaining proceeds are ready to withdraw."
+          : "You’ve withdrawn all your proceeds. This invoice is complete."
         : f.claim === 0n
-          ? "The full invoice was financed. No further payment is due to you."
+          ? f.cash > 0n
+            ? "Funders bought the full invoice. Take your advance now. No further payment is due to you."
+            : "You’ve withdrawn your advance. The buyer will pay the funders."
           : f.cash > 0n
-            ? "Withdraw your advance now. You’ll receive " + money(f.claim) + " when the buyer pays in full."
-            : "Your remaining claim is due when the buyer pays."
+            ? "Withdraw your advance now. You’ll get " + money(f.claim) + " more when the buyer pays in full."
+            : "The buyer still owes you " +
+              money(f.claim) +
+              ". You can withdraw it once the full invoice is paid."
       : f.claim === 0n
         ? f.cash > 0n
-          ? "Your full deposit is available. No repayment is due to your desk."
-          : "No repayment is due to your desk."
+          ? "Your deposit is available in full. Take it back without waiting for the buyer."
+          : "You have no funds left in the vault and no payment due."
         : f.credited > 0n
-          ? "Your repayment has been credited."
-          : "Unspent funds can be withdrawn before repayment.";
+          ? f.cash > 0n
+            ? "Your share of the repayment is ready. Withdraw it with any unspent deposit."
+            : "You’ve withdrawn all your funds."
+          : f.cash > 0n
+            ? "Take back your unspent deposit now. Your invoice share is due when the buyer pays."
+            : "Your invoice share is due when the buyer pays in full.";
     action = f.cash > 0n && withdraw;
   } else {
-    text = "Waiting for requests or the funding cutoff.";
+    amountTitle = "Collecting requests";
+    focal = undefined;
+    text = orders + " of 3 requests submitted. Process them once all are in or the funding window closes.";
   }
   const amt = f?.face ?? 0n,
     assigned = amt - (f?.claim ?? 0n),
@@ -233,22 +313,21 @@ export function Statement(ctx: Context) {
     sold && f.advance !== undefined ? (
       <Paper title="Financing statement">
         <Row name="Approved invoice" value={amt} />
-        <Row name="Face value assigned to funders" value={assigned} />
+        <Row name="Sold to funders" value={assigned} />
         {amt > 0n && (
           <>
             <div className="split">
               <div style={{ width: percent + "%" }} />
             </div>
             <div className="legend">
-              <span>{percent}% assigned</span>
+              <span>{percent}% sold</span>
               <span>{Number((100 - percent).toFixed(2))}% retained</span>
             </div>
           </>
         )}
         <hr />
-        <Row name="Assigned face value" value={assigned} />
-        <Row name="Financing cost (2%)" value={assigned - f.advance} negative />
-        <hr />
+        <div className="statement-label">Your proceeds</div>
+        <Row name="Financing cost (2% of amount sold)" value={assigned - f.advance} negative />
         <Row strong name="Net advance" accent value={f.advance} />
         <Row name={f.paid ? "Credited on repayment" : "Due to you on buyer repayment"} value={f.claim} />
         <hr />
@@ -263,6 +342,24 @@ export function Statement(ctx: Context) {
             <Row name="Remaining cash" value={f.cash} />
           </>
         )}
+        <details className="formula">
+          <summary>
+            <Icon name="info" /> How are these amounts calculated?
+            <Icon name="down" />
+          </summary>
+          <p>
+            For every 100.00 sold, you get 98.00 up front. The difference is the financing cost. You keep the
+            unsold portion until the buyer pays.
+          </p>
+          <div>
+            {money(assigned)} sold − {money(assigned - f.advance)} cost ={" "}
+            <strong>{money(f.advance)} up front</strong>
+          </div>
+          <div>
+            {money(f.advance)} up front + {money(f.claim)} retained ={" "}
+            <strong>{money(f.advance + f.claim)} if paid in full</strong>
+          </div>
+        </details>
       </Paper>
     ) : desk ? (
       <Paper title="Purchase statement">
@@ -293,8 +390,8 @@ export function Statement(ctx: Context) {
           </>
         ) : (
           <>
-            <Row name="Face per lot" value="100.00" />
-            <Row name="Purchase per lot" value="98.00" />
+            <Row name="Invoice share per lot" value="100.00" />
+            <Row name="Cost per lot" value="98.00" />
             <p>
               {expired || closed
                 ? "No request submitted."
@@ -302,29 +399,21 @@ export function Statement(ctx: Context) {
             </p>
           </>
         )}
-        {(!closed || !!f?.withdrawn || live) && (
-          <>
-            <Row name="Total deposited" value={f?.deposited} />
-            <Row name="Withdrawn" value={f?.withdrawn} />
-          </>
-        )}
-        <hr />
-        <Note>The supplier’s balance and other desks’ requests are private.</Note>
+        <Row name="Total deposited" value={f?.deposited} />
+        <Row name="Withdrawn" value={f?.withdrawn} />
       </Paper>
     ) : buyer && closed ? (
       <Paper title={f?.paid ? "Invoice paid" : "Amount due"} asset={false}>
         <Amount n={f?.face} />
         <hr />
-        <Row name="In the vault" value={f?.cash} />
+        <Row name="Your balance in the vault" value={f?.cash} />
         <Row
           strong
           name={f?.paid ? "Repayment credited" : "Amount to add"}
           warn={!!shortfall}
           value={f?.paid ? f.face : shortfall}
         />
-        {!!shortfall && (
-          <p className="muted">Repayment needs the full amount. No repayment credits have been issued.</p>
-        )}
+        {!!shortfall && <p className="muted">Your deposit stays yours until you release the full payment.</p>}
         {!!f?.withdrawn && <Row name="Withdrawn" value={f.withdrawn} />}
       </Paper>
     ) : (
@@ -356,8 +445,8 @@ export function Statement(ctx: Context) {
           {buyer &&
             closed &&
             due &&
-            ((!!shortfall && f.cash > 0n) || (f.paid && f.cash > 0n)) &&
-            button(attempts ? "Retry allocation" : "Submit repayment", { kind: "settle" }, true)}
+            ((!!shortfall && f.cash > 0n) || f.paid) &&
+            button(attempts || f.paid ? "Retry allocation" : "Submit repayment", { kind: "settle" }, true)}
           {approved && button("Revoke operator", { kind: "revoke" }, true)}
           {f.wallet !== undefined && <Row name="Wallet balance" value={f.wallet} />}
           {live && read && (
@@ -383,26 +472,31 @@ export function Statement(ctx: Context) {
                 : "Only the funders can see their individual purchases."}
           </Note>
         </div>
-        <aside className="action">
+        <aside className="action next-action" aria-label="Your next step">
+          <div className="folio">
+            <Plane />
+            {action || ctx.handoff ? "Your next step" : "Your status"}
+          </div>
           <h3>{amountTitle}</h3>
           {focal !== undefined && <Amount n={focal} />}
           <p>{text}</p>
           {buyer && funding && !!f && shortfall !== 0n && box("Add cUSDCMock", planned, setInput)}
           {action && (
-            <div className={"actions" + (closed ? " dockable" : "")}>
+            <div className="actions">
               {action}
               <small>{live ? "BSC testnet · Test tokens only" : "This example moves no tokens."}</small>
             </div>
           )}
+          {ctx.handoff}
         </aside>
         <section className="paper side">
           {desk ? (
             <>
-              <h3>What others see</h3>
-              <p>
-                The public record shows the request and the batch being processed. Your amounts and allocation
-                stay private.
-              </p>
+              <h3>
+                <Icon name="eye" />
+                What others see
+              </h3>
+              <p>Others can see when you submit a request. Only you can see its size and outcome.</p>
               <hr />
               <button type="button" className="link" onClick={record}>
                 Compare with public record <Icon />
@@ -410,8 +504,16 @@ export function Statement(ctx: Context) {
             </>
           ) : (
             <>
-              <h3>Invoice activity</h3>
+              <h3>
+                <Icon name="clock" />
+                Invoice activity
+              </h3>
               <Timeline items={items} />
+              {ctx.compare && (
+                <button type="button" className="link see-desk" onClick={ctx.compare}>
+                  See Desk C’s view <Icon />
+                </button>
+              )}
             </>
           )}
         </section>

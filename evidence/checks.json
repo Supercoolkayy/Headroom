@@ -2,7 +2,7 @@
   "origin": "Windows · Chrome and Hardhat 31337 cleartext host",
   "contracts": 21,
   "model": 6,
-  "browser": 9,
+  "browser": 14,
   "differential": 15,
   "acl": [
     "✔ compares two private amounts and denies the second wallet",

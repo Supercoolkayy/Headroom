@@ -1,0 +1,324 @@
+.live-chain {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 580;
+}
+.live-feedback {
+  overflow-wrap: anywhere;
+  scroll-margin: 15px 0;
+}
+.live-pending {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  background: var(--parchment);
+  margin: 18px 0;
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.live-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(336px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.live-rail {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.live-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-transform: uppercase;
+  color: var(--jade);
+  letter-spacing: 0.085em;
+  font:
+    12px "DM Mono",
+    monospace;
+}
+.live-heading::before {
+  content: "";
+  display: inline-block;
+  width: 28px;
+  border-top: 1px solid currentColor;
+}
+.live-entry h2 {
+  font-size: clamp(28px, 2.4cqw, 36px);
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+  font-weight: 550;
+  margin-top: 16px;
+}
+.live-entry h2 em {
+  font: italic 1.24em / 0.98 var(--serif);
+  color: var(--jade);
+  letter-spacing: -0.03em;
+}
+.live-entry > p {
+  max-width: 62ch;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.live-entry .demo-return {
+  margin-bottom: 0;
+}
+.live-entry summary::-webkit-details-marker {
+  display: none;
+}
+.live-resources > .between,
+.live-terms .between,
+.live-activity .between {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.live-resources > .between,
+.live-terms .between {
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.live-resources > .between:last-child,
+.live-terms .between:last-child {
+  border-bottom: none;
+}
+.live-terms h3,
+.live-resources h3 {
+  margin-bottom: 14px;
+}
+.live-resources .source-links {
+  gap: 17px;
+}
+.live-resources a {
+  gap: 5px;
+  font-size: 13px;
+}
+.live-resources svg {
+  width: 13px;
+}
+.live-activity details {
+  border-top: 1px solid var(--line);
+}
+.desk-view > .live-terms,
+.live-lookup {
+  margin-top: 24px;
+}
+.live-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+}
+dialog .live-columns,
+.live-rail .live-columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+.live-lookup {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 1fr) auto;
+  gap: 12px 18px;
+  align-items: center;
+}
+.live-lookup label,
+.live-lookup input {
+  margin: 0;
+}
+.live-lookup p {
+  color: var(--muted);
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.live-lookup small {
+  grid-column: 2 / -1;
+}
+.live-form fieldset {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  margin: 0 0 24px;
+  padding: 0 0 18px;
+}
+.live-form input,
+.live-lookup input {
+  font-family: "DM Mono", monospace;
+}
+.live-form input:not(:focus),
+.live-lookup input:not(:focus) {
+  text-overflow: ellipsis;
+}
+.live-form legend {
+  display: flex;
+  align-items: center;
+  letter-spacing: -0.035em;
+  font-size: 19px;
+  font-weight: 620;
+  padding: 0;
+  gap: 14px;
+}
+.live-form legend span {
+  color: var(--jade);
+  font:
+    14px "DM Mono",
+    monospace;
+}
+.live-form p {
+  color: var(--muted);
+  margin: 8px 0 6px;
+  font-size: 14px;
+}
+.live-form small {
+  display: block;
+  margin-top: 8px;
+}
+.live-form input[aria-invalid="true"],
+.live-lookup input[aria-invalid="true"] {
+  border-color: var(--amber);
+}
+.live-feedback:empty {
+  display: none;
+}
+.live-feedback + .intro .crumb code {
+  text-transform: none;
+}
+.desk-view:has(.live-feedback) dialog .confirm-row {
+  position: sticky;
+  bottom: -18px;
+  margin: 0 -6px -18px;
+  padding: 12px 6px 18px;
+  border-top: 1px solid var(--line);
+  background: #fffef9;
+}
+.desk-view:has(.live-feedback) dialog {
+  scroll-padding-bottom: 84px;
+  padding-bottom: 18px;
+}
+.live-activity .timeline a {
+  min-height: 44px;
+}
+.live-activity .timeline li > span {
+  top: 14px;
+}
+.live-activity .timeline li {
+  padding-bottom: 10px;
+}
+.live-layout .live-action {
+  grid-area: auto;
+}
+.live-layout .live-action > small {
+  display: block;
+  margin: 14px 0 4px;
+  line-height: 1.5;
+  font-size: 12px;
+  text-align: center;
+  color: inherit;
+}
+.live-layout .live-action h3 {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.live-terms .line span:last-child {
+  max-width: 58%;
+}
+.live-entry .evidence {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.live-entry .evidence h3 {
+  margin-top: 21px;
+}
+.live-entry .evidence summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  min-height: 52px;
+}
+.live-entry .evidence summary small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.live-entry .evidence summary svg {
+  width: 16px;
+  margin-left: 5px;
+}
+.live-entry .evidence details[open] summary svg {
+  transform: rotate(180deg);
+}
+.live-entry .evidence .testline {
+  display: flex;
+  gap: 12px;
+  margin: 8px 0;
+}
+.live-entry .evidence .muted {
+  font-size: 13px;
+  margin-bottom: 0;
+}
+.live-entry .evidence .line {
+  min-height: 34px;
+  font-size: 14px;
+}
+@container page (max-width: 1100px) {
+  .live-layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(314px, 1fr);
+    gap: 16px;
+  }
+}
+@container page (max-width: 900px) {
+  .live-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .live-layout > .live-action {
+    order: -1;
+  }
+  .live-lookup {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .live-lookup > div,
+  .live-lookup small {
+    grid-column: 1 / -1;
+  }
+}
+@container page (max-width: 620px) {
+  .strip:has(.live-chain) .wrap {
+    gap: 8px;
+  }
+  .live-chain,
+  .strip .testnet > button,
+  .strip .testnet a {
+    font-size: 12px;
+  }
+  .live-columns,
+  .live-lookup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .live-entry .evidence summary {
+    gap: 4px;
+  }
+  .live-resources .source-links {
+    gap: 10px;
+  }
+}
+@container page (max-width: 479px) {
+  .strip .testnet > a {
+    display: none;
+  }
+  .live-entry .evidence summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .live-entry .evidence summary small {
+    grid-row: 2;
+    margin-left: 0;
+    font-size: 12px;
+  }
+  .live-entry .evidence summary svg {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+}

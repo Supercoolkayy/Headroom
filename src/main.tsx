@@ -4,6 +4,7 @@ import "@fontsource-variable/inter/index.css";
 import "@fontsource/dm-mono/latin-400.css";
 import "./style.css";
 import "./brand.css";
+import "./work.css";
 const Home = lazy(() => import("./Home"));
 const Guided = lazy(() => import("./Guided"));
 const Live = lazy(() => import("./Live"));

@@ -14,7 +14,7 @@ This is a BNB Smart Chain testnet prototype. The homepage simulator and guided e
 | [Guided example](http://127.0.0.1:48732/#/demo) · `/#/demo`          | Open Alder’s supplier statement and switch roles. No wallet required.                             |
 | [Testnet workspace](http://127.0.0.1:48732/#/testnet) · `/#/testnet` | Inspect testnet evidence or connect a disposable chain 97 wallet.                                 |
 
-Select the Headroom logo in the app header to return home.
+Select **Guide** or any numbered step for an explanation and a way to continue. **Review withdrawal** starts from the funded invoice. Use **Review as buyer** and **View supplier proceeds** to complete the example. **Replay from approval** creates a fresh invoice. The Headroom logo returns home.
 
 ## One minute for judges
 
@@ -101,7 +101,7 @@ No public host is configured. After authorization and a successful live rehearsa
 
 ## Verification and permissions
 
-The Windows checks passed 21 Hardhat tests, 6 model and privacy tests and 9 production browser tests, including the landing page, sample calculator, film, navigation and responsive layout. Local tests include 600 seeded books and 15 separate contract comparisons. The local close measured 2,988,647 gas, 3,183,064 HCU and 1,248,000 depth. The chain 97 rehearsal measured 1,489,211 simulated gas for the close. Browser encryption took 19.537 seconds for two inputs on one run. Signing a separate in-memory SDK permit took 981 ms. No live decryption time or mined gas figure is available. These are individual observations. See [evidence and reproduction commands](submission/Evidence.md).
+The Windows checks passed 21 Hardhat tests, 6 model and privacy tests and 14 production browser tests, including the landing page, sample calculator, film, navigation and responsive layout. Local tests include 600 seeded books and 15 separate contract comparisons. The local close measured 2,988,647 gas, 3,183,064 HCU and 1,248,000 depth. The chain 97 rehearsal measured 1,489,211 simulated gas for the close. Browser encryption took 19.537 seconds for two inputs on one run. Signing a separate in-memory SDK permit took 981 ms. No live decryption time or mined gas figure is available. These are individual observations. See [evidence and reproduction commands](submission/Evidence.md).
 
 | Output                                  | Buyer   | Supplier      | Funders         | Public  |
 | --------------------------------------- | ------- | ------------- | --------------- | ------- |

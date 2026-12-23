@@ -1,0 +1,299 @@
+.scenarios h2 {
+  font-size: clamp(36px, 3.45cqw, 50px);
+  font-weight: 570;
+  line-height: 1.12;
+  color: var(--forest);
+  letter-spacing: -0.053em;
+}
+.scenarios em {
+  font: italic 1.16em / 0.96 var(--serif);
+  color: #1c6346;
+  letter-spacing: -0.023em;
+}
+.path-help svg {
+  width: 17px;
+}
+.paths button {
+  padding: 17px;
+  text-decoration: none;
+  gap: 14px;
+  justify-content: start;
+  border: 1px solid var(--rule);
+  border-radius: 15px;
+  background: #fffefa;
+  line-height: 1.3;
+}
+.paths button > svg {
+  margin-left: auto;
+  color: var(--pine);
+  width: 16px;
+  align-self: center;
+}
+.mini-route button {
+  flex: 1;
+  border-bottom: 2px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 530;
+}
+.journey {
+  display: flex;
+  align-items: center;
+  gap: 9%;
+  padding: 5px 0;
+  margin: -24px 0 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.journey ol {
+  display: flex;
+  flex: 1;
+  list-style: none;
+  padding: 0;
+}
+.journey li {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+.journey li:last-child {
+  flex: 0;
+}
+.journey li:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid #cdd6c9;
+  margin: 0 clamp(12px, 2cqw, 32px);
+}
+.journey li.past::after {
+  border-color: #96b39f;
+}
+.journey button {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  gap: 9px;
+}
+.journey button span {
+  border: 1px solid #bbc9bb;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font:
+    12px "DM Mono",
+    monospace;
+}
+.journey .past span {
+  background: #dceadd;
+  border: 0;
+  color: var(--jade);
+}
+.journey .past svg {
+  width: 14px;
+  stroke-width: 2.7;
+}
+.journey .present span {
+  color: white;
+  background: var(--pine);
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px #e0eadc;
+}
+.paths button:hover {
+  background: #edf2e7;
+  border-color: #a5b89e;
+}
+.journey button:hover,
+.journey li.past button,
+.journey li.present button {
+  color: var(--pine);
+}
+.journey li.present button {
+  font-weight: 680;
+}
+.journey .path-help {
+  color: var(--jade);
+  font-size: 13px;
+}
+.scenarios {
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+  margin-top: 24px;
+}
+.scenarios h2 {
+  font-size: 30px;
+}
+.scenarios .link {
+  font-size: 14px;
+}
+.paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.path-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #eaf1e5;
+  color: #266645;
+  flex: none;
+}
+.paths strong {
+  font-weight: 620;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.paths small {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.4;
+}
+.mini-route {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 17px 0;
+}
+.mini-route button[aria-pressed="true"] {
+  border-color: var(--pine);
+  color: var(--pine);
+  font-weight: 650;
+}
+.try-this {
+  background: #edf3e7;
+  border-radius: 10px;
+  padding: 17px;
+}
+.try-this p {
+  margin: 0;
+  font-size: 14px;
+}
+.guide-replay {
+  margin: 7px auto -9px;
+  display: flex;
+}
+@container page (max-width: 1100px) {
+  .paths button {
+    gap: 10px;
+    padding: 13px;
+  }
+  .paths small {
+    font-size: 12px;
+  }
+}
+@container page (max-width: 900px) {
+  .journey {
+    margin: -18px 0 18px;
+  }
+  .journey .path-help {
+    display: none;
+  }
+  .journey li:not(:last-child)::after {
+    margin: 0 12px;
+  }
+  .paths {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .paths button {
+    padding: 14px 17px;
+    gap: 16px;
+  }
+  .paths small {
+    font-size: 13px;
+    margin-top: 3px;
+  }
+}
+@container page (max-width: 700px) {
+  .journey button {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .journey li:not(:last-child)::after {
+    margin: 0 7px;
+  }
+}
+@container page (max-width: 620px) {
+  .journey {
+    margin: -16px 0 16px;
+    padding: 8px 0 6px;
+  }
+  .journey li {
+    position: relative;
+    display: block;
+    text-align: center;
+  }
+  .journey li:last-child {
+    flex: 1;
+  }
+  .journey button {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    width: 100%;
+  }
+  .journey li:not(:last-child)::after {
+    position: absolute;
+    left: calc(50% + 17px);
+    top: 11px;
+    width: calc(100% - 34px);
+    margin: 0;
+  }
+  .journey button span {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+  .scenarios .between {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .scenarios h2 {
+    font-size: 25px;
+  }
+  .scenarios .link {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .scenarios .link svg {
+    width: 16px;
+  }
+  .paths {
+    margin-top: 8px;
+  }
+  .paths button {
+    gap: 11px;
+    padding: 12px;
+  }
+  .paths strong {
+    font-size: 15px;
+  }
+  .paths small {
+    font-size: 12px;
+  }
+  .mini-route button {
+    font-size: 12px;
+  }
+}
+@container page (max-width: 385px) {
+  .journey button {
+    font-size: 11px;
+  }
+  .mini-route {
+    gap: 3px;
+  }
+  .mini-route button {
+    font-size: 11px;
+  }
+  .paths .path-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .paths svg {
+    width: 17px;
+  }
+}

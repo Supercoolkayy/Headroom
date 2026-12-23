@@ -1,4 +1,5 @@
 import Evidence from "./Evidence";
+import "./live.css";
 import { SessionFence } from "./identity";
 import { useCallback, useState, useEffect, useRef } from "react";
 import {
@@ -23,10 +24,10 @@ import {
   Frame,
   Heading,
   Icon,
+  Modal,
   Register,
   Timeline,
   ReviewDialog,
-  Paper,
   Row,
   roles,
   short,
@@ -41,7 +42,7 @@ const root = "#/testnet";
 const navigate = (suffix = "") => {
   location.hash = root + suffix;
 };
-const date = (n: number) => new Date(n * 1000).toISOString().slice(0, 19).replace("T", " ") + " UTC";
+const date = (n: number) => new Date(n * 1000).toISOString().slice(0, 19).replace("T", " ") + "\u00a0UTC";
 const link = (a: Address) => (
   <a href={explorer + "/address/" + a} rel="noreferrer" target="_blank">
     {short(a)} ↗
@@ -50,19 +51,98 @@ const link = (a: Address) => (
 function problem(e: unknown) {
   const s = String(e);
   if (!navigator.onLine) return "Offline. Reconnect before continuing.";
-  if (/reject|denied by user|4001/i.test(s)) return "The wallet declined. No new action was confirmed.";
-  if (/funds|gas/i.test(s)) return "Check test tBNB for gas and the transaction limit.";
-  if (/operator|ApprovalRequired/i.test(s)) return "Operator approval expired. Reauthorize the vault.";
+  if (/reject|denied by user|4001/i.test(s))
+    return "The wallet declined. Review the details before trying again.";
+  if (/Unrecognized payable/.test(s))
+    return "This vault is outside the Headroom register. Check the address or choose a different payable.";
+  if (/Invalid network|Unsupported asset/.test(s))
+    return "Check the testnet registry and asset configuration, then refresh the record.";
+  if (/Duplicate/i.test(s))
+    return "This payable already exists. Find it in Receivables using its vault address.";
+  if (/operator expired|ApprovalRequired/i.test(s))
+    return "Operator approval expired. Refresh the record, then authorize the vault again.";
   if (/not.?allowed|denied|entitled|permission|unauthor/i.test(s))
-    return "Access denied. Only the authorized wallet may read this output.";
+    return "Access denied. Use the wallet assigned to this invoice to read your amounts.";
   if (/timeout|timed out|relayer/i.test(s))
-    return "Network or relayer timed out. No private result is available.";
+    return "The network or relayer timed out. Check your connection and refresh the record.";
+  if (/insufficient funds|^Error: gas$/i.test(s))
+    return "You need test tBNB to pay the network fee. Fund the test wallet before continuing.";
   if (/revert/i.test(s))
-    return "The contract rejected this action. Check the cutoff, permissions, deposit and payable key.";
-  return "Could not complete this request. Check the network, registry and wallet, then refresh.";
+    return "The contract rejected this action. Refresh the record, then check the cutoff, permissions and balance.";
+  if (/gas/i.test(s))
+    return "Check your test tBNB balance and the transaction limit, then refresh the record.";
+  return "Could not complete this request. Check the network and wallet, then refresh the record.";
 }
 function publicPath(a: Address) {
   return "/public/" + a;
+}
+const labels = [
+  "Stable payable key",
+  "Supplier address",
+  "Desk A",
+  "Desk B",
+  "Desk C",
+  "Close after (minutes)",
+  "Payment due after (minutes)",
+];
+const afterReview: Record<Review["kind"], string> = {
+  create: "After confirmation, reconnect as the buyer to approve the invoice amount.",
+  propose: "The supplier will check the amount before opening funding.",
+  confirm: "Each desk can then add funds and submit one request.",
+  approve: "Once confirmed, read your amounts again and review the deposit.",
+  revoke: "Future deposits will require a fresh approval.",
+  request: "After processing, read your private amounts to see your result.",
+  deposit: "After confirmation, read your amounts to see how much reached the vault.",
+  close: "Each participant can read their own result after processing.",
+  settle: "After confirmation, check your private statement to verify the credit.",
+  withdraw: "After confirmation, check the balance in your wallet.",
+  cancel: "Each funder can then recover any remaining deposit.",
+};
+
+function checkTerms(fields: string[], buyer?: Address) {
+  return fields.map((value, index) => {
+    if (!value) return "Complete this field.";
+    if (index === 0)
+      return /^0x[a-fA-F0-9]{64}$/.test(value) && !/^0x0+$/.test(value)
+        ? ""
+        : "Use 0x followed by 64 hexadecimal digits. The key cannot be all zeros.";
+    if (index < 5) {
+      if (!isAddress(value) || value === zeroAddress) return "Enter a valid, nonzero wallet address.";
+      if (same(value, buyer)) return "This address belongs to the buyer. Choose another wallet.";
+      if (fields.slice(1, index).some((other) => value.toLowerCase() === other.toLowerCase()))
+        return "Each role needs a different wallet.";
+      return "";
+    }
+    if (!/^\d{1,6}$/.test(value) || Number(value) < 1) return "Use 1 to 999,999 whole minutes.";
+    return index === 6 && Number(value) < Number(fields[5])
+      ? "Payment must be due at or after the funding cutoff."
+      : "";
+  });
+}
+
+function Resources() {
+  return (
+    <section className="paper live-resources">
+      <h3>Testnet resources</h3>
+      <div className="between">
+        <span>cUSDCMock token</span>
+        {link(token)}
+      </div>
+      {["Vault", "Registry"].map((name) => (
+        <div className="between" key={name}>
+          <span>{name}</span>
+          <div className="source-links">
+            <a href={"/contracts/" + name + ".sol"} aria-label={name + " source"}>
+              Source <Icon name="external" />
+            </a>
+            <a href={"/contracts/" + name + ".json"} aria-label={name + " ABI"}>
+              ABI <Icon name="external" />
+            </a>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
 }
 export default function Live({ path }: { path: string[] }) {
   const pub = path[0] === "public",
@@ -71,6 +151,9 @@ export default function Live({ path }: { path: string[] }) {
   const [factory, setFactory] = useState<Address>();
   const [example, setExample] = useState<Address>();
   const [checked, ready] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [connecting, setConnecting] = useState(false);
+  const [registerInfo, showRegisterInfo] = useState(false);
   const [rows, setRows] = useState<Entry[]>([]);
   const [deal, setDeal] = useState<Terms>();
   const [events, feed] = useState<Entries>([]);
@@ -80,8 +163,8 @@ export default function Live({ path }: { path: string[] }) {
   const [buyer, setBuyer] = useState<Address>();
   const [fig, show] = useState<Figures>();
   const [approved, operator] = useState(false);
-  const [pending, mark] = useState<Hex | undefined>(
-    () => (localStorage.getItem("headroom.pending") as Hex) || undefined,
+  const [pending, mark] = useState<Hex | undefined>(() =>
+    pub ? undefined : (localStorage.getItem("headroom.pending") as Hex) || undefined,
   );
   const [notice, say] = useState("");
   const [error, fail] = useState("");
@@ -90,6 +173,8 @@ export default function Live({ path }: { path: string[] }) {
   const [revision, refresh] = useState(0);
   const [lookup, look] = useState("");
   const [form, edit] = useState<string[]>(["", "", "", "", "", "60", "120"]);
+  const [touched, setTouched] = useState<number[]>([]);
+  const feedback = useRef<HTMLDivElement>(null);
   const fence = useRef(new SessionFence());
   const role = deal?.people.findIndex((a) => same(a, account)) ?? -1;
   const hide = useCallback(() => {
@@ -97,6 +182,7 @@ export default function Live({ path }: { path: string[] }) {
     show(undefined);
     ask(undefined);
     edit(["", "", "", "", "", "60", "120"]);
+    setTouched([]);
   }, []);
   const clear = useCallback(() => {
     fence.current.reset();
@@ -104,6 +190,7 @@ export default function Live({ path }: { path: string[] }) {
     accountSet(undefined);
     operator(false);
     network(false);
+    setConnecting(false);
     say("");
     fail("");
     lock(false);
@@ -153,9 +240,17 @@ export default function Live({ path }: { path: string[] }) {
     let active = true;
     async function load() {
       if (revision > 0) ready(false);
+      setLoadError("");
       const info = await (await fetch("/deployment.json", { cache: "no-store" })).json();
       if (!active) return;
-      if (info.chainId !== 97 || !info.factory || !isAddress(info.factory)) {
+      if (info.chainId !== 97 || (info.factory !== null && !isAddress(info.factory)))
+        throw Error("Invalid network");
+      if (!info.factory) {
+        setFactory(undefined);
+        setBuyer(undefined);
+        setExample(undefined);
+        setDeal(undefined);
+        setRows([]);
         ready(true);
         return;
       }
@@ -167,13 +262,13 @@ export default function Live({ path }: { path: string[] }) {
       if (!active) return;
       setBuyer(owner);
       setFactory(address);
-      setExample(info.exampleVault);
+      setExample(isAddress(info.exampleVault) ? info.exampleVault : undefined);
       if (target) {
         const t = await terms(p, address, target);
         if (!active) return;
-        setDeal(t);
         const [items, values] = await Promise.all([activity(p, t), pub ? references(p, target) : []]);
         if (active) {
+          setDeal(t);
           feed(items);
           refs(values);
         }
@@ -198,7 +293,7 @@ export default function Live({ path }: { path: string[] }) {
     load().catch((e) => {
       if (active) {
         ready(true);
-        fail(problem(e));
+        setLoadError(problem(e));
       }
     });
     return () => {
@@ -240,55 +335,92 @@ export default function Live({ path }: { path: string[] }) {
         mark(undefined);
         hide();
         if (r.status === "success") {
-          say("Confirmed. Read your statement to check the result.");
+          say("Confirmed. Read your private amounts to check the result.");
           const created = parseEventLogs({ abi: Registry, eventName: "Created", logs: r.logs })[0];
           if (created) navigate("/deal/" + created.args.vault);
-        } else fail("Transaction reverted. Funds and terms were not changed.");
+        } else {
+          say("");
+          fail("Transaction reverted. The vault left the terms and balances unchanged.");
+        }
         refresh((n) => n + 1);
       })
       .catch(() => {
-        if (active) fail("Receipt still unconfirmed. Check the explorer and refresh. Retry is locked.");
+        if (active) {
+          say("");
+          fail(
+            "The receipt is still unconfirmed. Open the explorer and refresh this record. Further transactions are paused.",
+          );
+        }
       });
     return () => {
       active = false;
     };
   }, [pending, revision, pub, hide]);
+  useEffect(() => {
+    if (notice || error || wrong || pending || loadError)
+      feedback.current?.scrollIntoView({ block: "nearest" });
+  }, [notice, error, wrong, pending, loadError]);
   async function connect() {
+    if (connecting || pub) return;
     const provider = injected();
     if (!provider) {
-      fail("No browser wallet detected. Use a browser with an injected wallet or inspect the public record.");
+      fail(
+        "No browser wallet detected. Open this page in a wallet browser or enable your wallet extension. You can explore the guided example without one.",
+      );
       return;
     }
     fail("");
+    say("");
+    setConnecting(true);
     try {
       if (wrong) {
         await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x61" }] });
+        clear();
+        say("Reconnect your test wallet to continue.");
         return;
       }
       const [a] = await provider.request({ method: "eth_requestAccounts" });
       const chain = await provider.request({ method: "eth_chainId" });
       const current = await provider.request({ method: "eth_accounts" });
-      if (!same(current[0], a)) return;
+      if (!same(current[0], a)) {
+        clear();
+        fail("Choose a wallet account and reconnect to continue.");
+        return;
+      }
       hide();
       network(Number(chain) !== 97);
       accountSet(a);
       say("");
     } catch (e) {
       fail(problem(e));
+    } finally {
+      setConnecting(false);
     }
+  }
+  async function sameWallet(w: WalletClient, who: Address, current: () => boolean) {
+    if (!current()) return false;
+    if ((await w.getChainId()) === 97 && same((await w.getAddresses())[0], who)) return current();
+    if (current()) {
+      clear();
+      fail("Your wallet changed. Reconnect the participating account on BSC testnet.");
+    }
+    return false;
   }
   async function run(fn: (wallet: WalletClient, who: Address, current: () => boolean) => Promise<void>) {
     const provider = injected();
-    if (!account || busy || wrong || !provider) return;
+    if (!account || busy || wrong) return;
+    if (!provider) {
+      clear();
+      fail("No browser wallet detected. Reconnect your test wallet to continue.");
+      return;
+    }
     const { current, sameAccount } = fence.current.ticket();
     const w = createWalletClient({ chain: bscTestnet, account, transport: custom(provider) });
     lock(true);
     fail("");
-    say("");
+    say("Checking the connected wallet…");
     try {
-      if ((await w.getChainId()) !== 97 || !same((await w.getAddresses())[0], account))
-        throw Error("Wallet changed");
-      if (current()) await fn(w, account, current);
+      if (await sameWallet(w, account, current)) await fn(w, account, current);
     } catch (e) {
       if (current()) {
         say("");
@@ -306,7 +438,7 @@ export default function Live({ path }: { path: string[] }) {
     }
     if (!deal || !factory) return;
     run(async (w, _, current) => {
-      say("Reading your result · Sign the wallet permits for your statement and token balance.");
+      say("Reading your result. Sign any requested read permits in your wallet to see your private amounts.");
       const { browserSession } = await import("./webCrypto");
       if (!current()) return;
       const s = browserSession(w);
@@ -317,7 +449,7 @@ export default function Live({ path }: { path: string[] }) {
         if (current()) {
           setDeal(latest);
           show(result);
-          say("Private amounts shown for this session.");
+          say("Only your wallet’s permitted amounts are shown. Use Hide amounts when finished.");
         }
       } finally {
         s.sdk.dispose();
@@ -330,6 +462,7 @@ export default function Live({ path }: { path: string[] }) {
     if (!r || pending || !factory) return;
     ask(undefined);
     run(async (w, who, current) => {
+      say("Checking the network and test gas balance…");
       const block = await p.getBlock();
       if (!current()) return;
       if ((await p.getBalance({ address: who })) === 0n) throw Error("gas");
@@ -403,14 +536,10 @@ export default function Live({ path }: { path: string[] }) {
             break;
         }
       }
+      if (!current()) return;
+      say("Estimating the network fee…");
       const gas = await p.estimateGas({ account: who, to, data });
-      if (
-        !current() ||
-        (await w.getChainId()) !== 97 ||
-        !same((await w.getAddresses())[0], who) ||
-        !current()
-      )
-        return;
+      if (!(await sameWallet(w, who, current)) || !current()) return;
       say("Confirm in wallet");
       const hash = await w.sendTransaction({
         chain: bscTestnet,
@@ -427,18 +556,56 @@ export default function Live({ path }: { path: string[] }) {
       mark(hash);
     });
   }
-  const goPublic = target ?? example;
-  const record = goPublic ? () => navigate(publicPath(goPublic)) : undefined;
-  const wallet = (
-    <button type="button" onClick={account && !wrong ? clear : connect}>
-      {wrong ? "Switch network" : account ? "Disconnect" : "Connect wallet"}
+  const goPublic = factory && !loadError ? (target ?? example) : undefined;
+  const record = goPublic
+    ? () => {
+        if (pub && target) document.querySelector<HTMLElement>(".live-activity")?.focus();
+        else navigate(publicPath(goPublic));
+      }
+    : undefined;
+  const registerView = !create && !pub && !path[0];
+  const goRegister = () => {
+    if (!registerView) navigate();
+    else if (loadError || !checked) reload();
+    else if (!factory) showRegisterInfo(true);
+    else document.querySelector<HTMLInputElement>(".register-paper input[type=search]")?.focus();
+  };
+  const reload = () => {
+    hide();
+    fail("");
+    say("");
+    refresh((r) => r + 1);
+  };
+  const checking = !checked || busy;
+  const walletAction = (
+    <button
+      type="button"
+      className="primary"
+      disabled={connecting}
+      onClick={account && !wrong ? clear : connect}
+    >
+      {connecting
+        ? "Check your wallet"
+        : wrong
+          ? "Use BSC testnet"
+          : account
+            ? "Disconnect wallet"
+            : "Connect test wallet"}{" "}
+      <Icon />
     </button>
   );
   const strip = (
     <>
-      <strong>BSC testnet · 97</strong>
+      <strong className="live-chain">
+        <span className="guide-marker" aria-hidden="true" />
+        BSC testnet · 97
+      </strong>
       <div className="between testnet">
-        {!pub && wallet}
+        {!pub && (
+          <button type="button" disabled={connecting} onClick={account && !wrong ? clear : connect}>
+            {wrong ? "Switch network" : account ? "Disconnect" : "Connect wallet"}
+          </button>
+        )}
         <a href="#/demo">
           Guided example <Icon />
         </a>
@@ -448,57 +615,314 @@ export default function Live({ path }: { path: string[] }) {
   const profile = (
     <span>
       {pub ? "Public view" : account ? short(account) : "Testnet"}
-      <small>{pub ? "Read only" : (roles[role] ?? "Workspace")}</small>
+      <small>
+        {pub
+          ? "Read only"
+          : wrong
+            ? "Wrong network"
+            : (roles[role] ?? (same(account, buyer) ? "Buyer" : account ? "Connected" : "Workspace"))}
+      </small>
     </span>
   );
-  const submitNew = () => navigate("/new");
-  const valid =
-    /^0x[a-fA-F0-9]{64}$/.test(form[0]) &&
-    !/^0x0+$/.test(form[0]) &&
-    form.slice(1, 5).every((x) => isAddress(x) && x !== zeroAddress) &&
-    new Set([...form.slice(1, 5), account].map((x) => x?.toLowerCase())).size === 5 &&
-    form.slice(5).every((x) => /^\d{1,6}$/.test(x) && Number(x) > 0) &&
-    Number(form[6]) >= Number(form[5]);
+  const issues = checkTerms(form, account);
+  const valid = !issues.some(Boolean);
+  const field = (i: number) => {
+    const invalid = issues[i] && (form[i] || touched.includes(i));
+    return (
+      <label key={labels[i]}>
+        {labels[i]}
+        <input
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          required
+          spellCheck={false}
+          inputMode={i < 5 ? "text" : "numeric"}
+          placeholder={i === 0 ? "0x… 32-byte key" : i < 5 ? "0x… Wallet address" : ""}
+          value={form[i]}
+          aria-invalid={!!invalid}
+          aria-describedby={invalid ? "issue-" + i : undefined}
+          onBlur={() => {
+            if (!touched.includes(i)) setTouched([...touched, i]);
+          }}
+          onChange={(e) => edit(form.map((x, j) => (i === j ? e.target.value.trim() : x)))}
+        />
+        {invalid && (
+          <small className="attention" id={"issue-" + i}>
+            {issues[i]}
+          </small>
+        )}
+      </label>
+    );
+  };
   const items = events.map((x) => ({
     title: x.title,
     date: "Block " + x.block,
     url: explorer + "/tx/" + x.hash,
   }));
   const details = deal && (
-    <section className="paper side">
+    <section className="paper live-terms">
       <h3>Public terms</h3>
-      <Row name="Cutoff" value={date(deal.cutoff)} />
-      <Row name="Due" value={date(deal.due)} />
-      {deal.people.map((a, i) => (
-        <div key={a} className="between">
-          <span>{roles[i]}</span>
-          {link(a)}
+      <div className="live-columns">
+        <div>
+          <Row name="Funding cutoff" value={date(deal.cutoff)} />
+          <Row name="Payment due" value={date(deal.due)} />
+          <p className="muted">
+            Desks pay 98 cUSDCMock for each 100 of invoice value. The vault checks A, then B, then C.
+          </p>
         </div>
-      ))}
-      <p>One lot is 100 cUSDCMock. Funding costs 98 per lot, in A, B, C order. Times are UTC.</p>
+        <div>
+          {deal.people.map((a, i) => (
+            <div key={a} className="between">
+              <span>{roles[i]}</span>
+              {link(a)}
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
+  const access = (setup: boolean) => (
+    <aside className="action live-action">
+      <h3>
+        <Icon name="lock" /> {setup ? "Buyer access" : "Private statement"}
+      </h3>
+      <p>
+        {wrong
+          ? "Switch to BSC testnet, then reconnect your test wallet."
+          : account
+            ? "This account has no role here. Disconnect and choose a participating wallet."
+            : setup
+              ? "Connect the registered buyer wallet to create a payable."
+              : "Connect a participating wallet. You can review the terms before signing a permit to read your amounts."}
+      </p>
+      {walletAction}
+    </aside>
+  );
+  const openLookup = () => {
+    if (isAddress(lookup) && lookup !== zeroAddress) navigate(publicPath(lookup));
+  };
+  const lookupForm = (
+    <form
+      className="paper live-lookup"
+      onSubmit={(e) => {
+        e.preventDefault();
+        openLookup();
+      }}
+    >
+      <div>
+        <label htmlFor="vault-address">Open public record by vault address</label>
+        <p>Anyone can check activity on BSC testnet without a wallet.</p>
+      </div>
+      <input
+        id="vault-address"
+        value={lookup}
+        autoComplete="off"
+        spellCheck={false}
+        placeholder="0x… Vault address"
+        onChange={(e) => look(e.target.value.trim())}
+        aria-invalid={!!lookup && (!isAddress(lookup) || lookup === zeroAddress)}
+        aria-describedby={
+          lookup && (!isAddress(lookup) || lookup === zeroAddress) ? "vault-issue" : undefined
+        }
+      />
+      <button type="submit" className="outline" disabled={!isAddress(lookup) || lookup === zeroAddress}>
+        Open record <Icon />
+      </button>
+      {lookup && (!isAddress(lookup) || lookup === zeroAddress) && (
+        <small className="attention" id="vault-issue">
+          Use a valid BSC vault address beginning with 0x.
+        </small>
+      )}
+    </form>
+  );
+  const unavailable = (
+    <div className="live-layout">
+      <section className="paper live-entry">
+        <span className="live-heading">{pub ? "Read only" : "Deployment pending"}</span>
+        <h2>
+          {pub ? (
+            <>
+              No confirmed activity <em>yet.</em>
+            </>
+          ) : (
+            <>
+              Explore a sample <em>invoice.</em>
+            </>
+          )}
+        </h2>
+        <p>
+          {pub
+            ? "This build has no testnet registry. A public record needs a registered vault before it can show confirmed activity."
+            : "Headroom hasn’t been deployed on this testnet yet. In the guided example, you can finance an invoice, switch roles and see how one payment is split."}
+        </p>
+        {!pub && (
+          <a href="#/demo" className="outline demo-return">
+            Try the guided example <Icon />
+          </a>
+        )}
+        {!pub && <Evidence />}
+        {pub && (
+          <button type="button" className="outline" onClick={goRegister}>
+            Open testnet workspace <Icon />
+          </button>
+        )}
+      </section>
+      <div className="live-rail">
+        {!pub && (
+          <aside className="action live-action">
+            <h3>
+              <Icon name="lock" /> Try browser encryption
+            </h3>
+            <p>
+              {wrong
+                ? "Switch your wallet to BSC testnet and reconnect to run the check."
+                : account
+                  ? "Headroom will encrypt two test values on this device and check them against the test token."
+                  : "Connect a test wallet to check whether the test token accepts two values encrypted in this browser."}
+            </p>
+            {account && !wrong ? (
+              <button
+                className="primary"
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  run(async (w, a, current) => {
+                    say("Encrypting on this device");
+                    const ms = await (await import("./webCrypto")).checkEncryption(w, a);
+                    if (current())
+                      say(
+                        "Both inputs were accepted by read-only token calls. Encryption took " +
+                          ms +
+                          " ms. No transaction submitted.",
+                      );
+                  })
+                }
+              >
+                {busy ? "Checking encryption…" : "Check encryption"} <Icon />
+              </button>
+            ) : (
+              walletAction
+            )}
+            <small>Read-only check · No gas or token transfer</small>
+          </aside>
+        )}
+        <Resources />
+      </div>
+    </div>
+  );
+  const registration = (
+    <div className="live-layout">
+      <form
+        className="paper live-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid && !blocks) ask({ kind: "create" });
+        }}
+      >
+        <fieldset>
+          <legend>
+            <span>01</span>Identify the invoice
+          </legend>
+          <p>
+            Use the same random key from your register on every retry. This key becomes public. Never enter an
+            invoice number or a private key.
+          </p>
+          {field(0)}
+        </fieldset>
+        <fieldset>
+          <legend>
+            <span>02</span>Assign participants
+          </legend>
+          <p>Each participant needs a separate test wallet. The order of the desks fixes their priority.</p>
+          <div className="live-addresses">{[1, 2, 3, 4].map(field)}</div>
+        </fieldset>
+        <fieldset>
+          <legend>
+            <span>03</span>Set the deadlines
+          </legend>
+          <p>
+            Both intervals start from the latest block time when you continue to your wallet. Allow time for
+            all participants to act.
+          </p>
+          <div className="live-columns">
+            {field(5)}
+            {field(6)}
+          </div>
+        </fieldset>
+        <button className="primary" type="submit" disabled={!valid || blocks}>
+          Review registration <Icon />
+        </button>
+        {!valid && <small>Complete all seven fields to review the terms.</small>}
+      </form>
+      <aside className="action live-action">
+        <h3>After registration</h3>
+        <p>
+          You’ll approve the encrypted invoice amount in the new vault. The supplier then checks the terms and
+          opens funding.
+        </p>
+        <small>The wallets, order and deadlines are permanent.</small>
+      </aside>
+    </div>
+  );
+  const payer = same(buyer, account) && !wrong;
+  const pageTitle = pub
+    ? "Public record"
+    : create
+      ? "New payable"
+      : path[0]
+        ? "Invoice vault"
+        : "Testnet workspace";
   return (
     <Frame
       strip={strip}
       menu={<a href="#/demo">Guided example</a>}
-      register={() => navigate()}
+      register={goRegister}
       profile={profile}
       isPublic={pub}
+      inRegister={registerView && !!factory}
       record={record}
     >
-      <div role="status">
-        {!pub && notice && <p className="notice">{notice}</p>}
+      <div role="status" className="live-feedback" ref={feedback}>
+        {!pub && !error && (connecting || notice) && (
+          <p className="notice">{connecting ? "Continue in your wallet." : notice}</p>
+        )}
         {error && <p className="error">{error}</p>}
-        {wrong && <p className="error">Switch to BSC testnet before continuing.</p>}
+        {wrong && !connecting && (
+          <p className="wait">
+            Switch to BSC testnet before continuing. Choose Switch network in the top bar.
+          </p>
+        )}
         {!pub && pending && (
-          <a href={explorer + "/tx/" + pending} target="_blank" rel="noreferrer">
-            Waiting for receipt · {short(pending)} ↗
-          </a>
+          <div className="live-pending">
+            <span>Wait for two confirmations before sending another transaction.</span>
+            <a href={explorer + "/tx/" + pending} target="_blank" rel="noreferrer">
+              Waiting for receipt · {short(pending)} ↗
+            </a>
+          </div>
         )}
       </div>
-      {!checked && !deal ? (
-        <p>Reading public records…</p>
+      {!checked ? (
+        <p className="wait" role="status">
+          Reading public records…
+        </p>
+      ) : loadError ? (
+        <>
+          <Heading title={pageTitle} id="CHAIN 97" meta="BNB Smart Chain · Test assets only" />
+          <section className="paper live-empty" role="alert">
+            <h2>Couldn’t load this record</h2>
+            <p>{loadError}</p>
+            <button type="button" className="outline" onClick={reload}>
+              Try again <Icon />
+            </button>
+          </section>
+          {factory && (target || pub) && lookupForm}
+        </>
+      ) : !factory ? (
+        <>
+          <Heading title={pageTitle} id="CHAIN 97" meta="BNB Smart Chain · Test assets only" />
+          {unavailable}
+        </>
       ) : deal ? (
         <>
           <Heading
@@ -513,217 +937,163 @@ export default function Live({ path }: { path: string[] }) {
                     : "Payable"
             }
             badge={pub ? undefined : badgeFor(role, deal.phase, fig, deal.submitted[role])}
-            register={() => navigate()}
+            register={goRegister}
             record={pub ? undefined : record}
             meta={<>Payment due {date(deal.due)}</>}
           />
           {pub ? (
-            <div className="grid public">
-              <Paper title="Confirmed activity" asset={false}>
-                <Timeline items={items} />
+            <div className="live-layout">
+              <section className="paper live-activity" tabIndex={-1}>
+                <div className="between paper-title">
+                  <h2>Confirmed activity</h2>
+                  <small>Read only</small>
+                </div>
+                <p className="muted">
+                  Through block {String(deal.height)} on chain 97. Follow any event to view its transaction.
+                </p>
+                {items.length ? <Timeline items={items} /> : <p>No invoice events recorded yet.</p>}
                 <p>
-                  Through block {String(deal.height)} on chain 97. Submitting repayment does not establish
-                  that funds were credited.
+                  A repayment event shows that someone submitted a payment. Only a private statement can
+                  confirm a credit.
                 </p>
                 <details>
                   <summary>Encrypted references</summary>
-                  {handles.map((h) => (
-                    <code key={h}>{h}</code>
-                  ))}
+                  <p className="muted">
+                    These references identify encrypted values. Only participants with permission can read the
+                    values.
+                  </p>
+                  {handles.length ? handles.map((h) => <code key={h}>{h}</code>) : <p>No references yet.</p>}
                 </details>
                 <details>
                   <summary>Contracts and ABI</summary>
-                  <div>Registry {factory && link(factory)}</div>
-                  <div>Vault {link(deal.address)}</div>
-                  <div>Token {link(token)}</div>
-                  <a href="/contracts/Vault.sol">Vault source</a> · <a href="/contracts/Vault.json">ABI</a>
+                  <div className="between">Registry {link(factory)}</div>
+                  <div className="between">Vault {link(deal.address)}</div>
+                  <div className="between">Token {link(token)}</div>
+                  <div className="source-links">
+                    <a href="/contracts/Vault.sol">Vault source</a>
+                    <a href="/contracts/Vault.json">ABI</a>
+                  </div>
                 </details>
-              </Paper>
-              <aside className="action">
-                <h3>What stays public</h3>
-                <p>
-                  Addresses, order, timing, approvals and encrypted references are visible. Fixed prices and
-                  public wraps can reveal bounds.
-                </p>
-              </aside>
+              </section>
+              <div className="live-rail">
+                <aside className="action live-action">
+                  <h3>
+                    <Icon name="lock" /> What stays public
+                  </h3>
+                  <p>
+                    Anyone can see addresses, timing, order, approvals and encrypted references. The fixed
+                    price and public token wrapping can give clues about amounts.
+                  </p>
+                  <button className="primary" type="button" onClick={() => navigate("/deal/" + deal.address)}>
+                    Open private workspace <Icon />
+                  </button>
+                  <small>Only participating wallets can read amounts.</small>
+                </aside>
+                {details}
+              </div>
+            </div>
+          ) : !account || wrong || role < 0 ? (
+            <div className="live-layout">
               {details}
+              {access(false)}
             </div>
           ) : (
             <>
-              {!account || wrong || role < 0 ? (
-                <Paper title="Private statement" asset={false}>
-                  <p>
-                    {account && !wrong
-                      ? "This account has no role here."
-                      : "Connect a participating wallet to continue."}
-                  </p>
-                  {wallet}
-                </Paper>
-              ) : (
-                <Statement
-                  key={role + "-" + revision + "-" + !!fig}
-                  role={role}
-                  phase={deal.phase}
-                  submitted={deal.submitted[role]}
-                  orders={deal.orders}
-                  expired={deal.now >= deal.cutoff}
-                  due={deal.now >= deal.due}
-                  attempts={events.filter((x) => x.title === "Repayment submitted").length}
-                  fig={fig}
-                  items={items}
-                  record={() => navigate(publicPath(deal.address))}
-                  review={ask}
-                  read={read}
-                  approved={approved}
-                  locked={blocks}
-                />
-              )}
+              <Statement
+                key={role + "-" + revision + "-" + !!fig}
+                role={role}
+                phase={deal.phase}
+                submitted={deal.submitted[role]}
+                orders={deal.orders}
+                expired={deal.now >= deal.cutoff}
+                due={deal.now >= deal.due}
+                attempts={events.filter((x) => x.title === "Repayment submitted").length}
+                fig={fig}
+                items={
+                  items.length
+                    ? items
+                    : [
+                        {
+                          title: "Awaiting invoice activity",
+                          date: "Through block " + String(deal.height),
+                          waiting: true,
+                        },
+                      ]
+                }
+                record={() => navigate(publicPath(deal.address))}
+                review={ask}
+                read={read}
+                approved={approved}
+                locked={blocks}
+              />
               {details}
             </>
           )}
+        </>
+      ) : registerView ? (
+        <>
+          <Register entries={rows} create={payer ? () => navigate("/new") : undefined} />
+          {!payer && (
+            <p className="muted">
+              Select a payable to view its public terms. Only the registered buyer can create a payable.
+            </p>
+          )}
+          {lookupForm}
         </>
       ) : (
         <>
           <Heading
             id="CHAIN 97"
-            title={pub ? "Public record" : create ? "New payable" : "Testnet workspace"}
+            title={pageTitle}
+            register={goRegister}
             meta="BNB Smart Chain · Test assets only"
           />
-          {!factory ? (
-            <div className="grid public">
-              <Paper title="Try confidential financing" asset={false}>
-                <p>
-                  Headroom hasn’t been deployed on this testnet yet. Use the guided example to finance a
-                  sample invoice, switch roles and follow a repayment. No wallet needed.
-                </p>
-                <p className="muted">
-                  Connect a test wallet to check encryption in your browser against the sponsor’s token. This
-                  read-only check moves no tokens.
-                </p>
-                {!pub && (
-                  <a href="#/demo" className="outline demo-return">
-                    Try the guided example <Icon />
-                  </a>
-                )}
-                {!pub && account && !wrong && (
-                  <button
-                    className="primary"
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      run(async (w, a, current) => {
-                        say("Encrypting on this device");
-                        const ms = await (await import("./webCrypto")).checkEncryption(w, a);
-                        if (current())
-                          say(
-                            "Both inputs were accepted by read-only token calls. Encryption took " +
-                              ms +
-                              " ms. No transaction submitted.",
-                          );
-                      })
-                    }
-                  >
-                    Check encryption <Icon />
-                  </button>
-                )}
-                {!pub && <Evidence />}
-              </Paper>
-              <aside className="action">
-                <h3>Test asset</h3>
-                <p>cUSDCMock · ERC-7984</p>
-                {link(token)}
-                <hr />
-                <h3>Vault contract</h3>
-                <div className="source-links">
-                  <a href="/contracts/Vault.sol">
-                    Source <Icon name="external" />
-                  </a>
-                  <a href="/contracts/Vault.json">
-                    ABI <Icon name="external" />
-                  </a>
-                </div>
-              </aside>
-            </div>
-          ) : create ? (
-            same(buyer, account) && !wrong ? (
-              <section className="paper form">
-                <h2>Register a payable</h2>
-                <p>
-                  Use the same opaque 32-byte key from your controlled register for every retry. Never enter
-                  an invoice number. Public terms cannot be edited.
-                </p>
-                {[
-                  "Stable payable key",
-                  "Supplier address",
-                  "Desk A",
-                  "Desk B",
-                  "Desk C",
-                  "Close after (minutes)",
-                  "Payment due after (minutes)",
-                ].map((k, i) => (
-                  <label key={k}>
-                    {k}
-                    <input
-                      autoComplete="off"
-                      value={form[i]}
-                      onChange={(e) => edit(form.map((x, j) => (i === j ? e.target.value : x)))}
-                    />
-                  </label>
-                ))}
-                <button
-                  className="primary"
-                  type="button"
-                  disabled={!valid || blocks}
-                  onClick={() => ask({ kind: "create" })}
-                >
-                  Review registration
-                  <Icon />
-                </button>
-              </section>
+          {create ? (
+            payer ? (
+              registration
             ) : (
-              <p>Connect the registered buyer wallet to create a payable.</p>
+              <div className="live-layout">
+                <section className="paper live-empty">
+                  <h2>Before you register</h2>
+                  <p>
+                    Prepare the payable key, four separate participant addresses and the dates for funding and
+                    payment. The invoice amount comes later.
+                  </p>
+                  <div className="between">Registered buyer {buyer && link(buyer)}</div>
+                </section>
+                {access(true)}
+              </div>
             )
           ) : (
-            <>
-              <Register
-                entries={rows}
-                create={!pub && same(buyer, account) && !wrong ? submitNew : undefined}
-              />
-              <label>
-                Open public record by vault address
-                <input value={lookup} onChange={(e) => look(e.target.value)} />
-              </label>
-              <button
-                type="button"
-                className="outline"
-                disabled={!isAddress(lookup)}
-                onClick={() => navigate(publicPath(lookup as Address))}
-              >
-                Open record
-              </button>
-            </>
+            lookupForm
           )}
         </>
       )}
       <footer>
-        <button
-          type="button"
-          onClick={() => {
-            hide();
-            fail("");
-            refresh((r) => r + 1);
-          }}
-          disabled={busy}
-        >
+        <button type="button" onClick={reload} disabled={checking}>
           Refresh record
         </button>
         {factory && link(factory)}
-        <a href="#/demo">Back to guided example</a>
+        <a href="#/demo">
+          Back to guided example <Icon />
+        </a>
       </footer>
+      {registerInfo && (
+        <Modal title="Testnet receivables" kicker="BSC testnet · 97" close={() => showRegisterInfo(false)}>
+          <p>
+            The register will open once Headroom has a testnet deployment. You can try the full invoice
+            process now with sample data.
+          </p>
+          <a href="#/demo" className="primary">
+            Try the guided example <Icon />
+          </a>
+        </Modal>
+      )}
       {review && account && factory && (deal || review.kind === "create") && (
         <ReviewDialog
           live
           review={review}
+          next={afterReview[review.kind]}
           source={review.kind === "withdraw" ? (deal?.address ?? factory) : account}
           destination={
             review.kind === "withdraw"

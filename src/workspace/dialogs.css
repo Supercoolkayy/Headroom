@@ -1,0 +1,189 @@
+.work-app dialog {
+  width: min(516px, 94cqw);
+  border-radius: 21px;
+  max-height: 93dvh;
+  padding: 27px 30px 28px;
+  background: #fffef9;
+  border-color: #dcded2;
+  box-shadow: 0 15px 55px #082d2433;
+  overscroll-behavior: contain;
+}
+.work-app dialog::backdrop {
+  background: #071f1b94;
+  backdrop-filter: blur(5px);
+}
+.dialog-title {
+  margin-top: 3px;
+}
+.work-app .dialog-title h2 {
+  font-weight: 580;
+  font-size: 30px;
+  letter-spacing: -0.048em;
+}
+.work-app .dialog-title button {
+  border-radius: 50%;
+  background: #edf0e7;
+  flex: none;
+}
+.work-app dialog > p {
+  color: var(--muted);
+  margin: 12px 0 17px;
+}
+.work-app dialog .folio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 11px;
+}
+.work-app dialog .folio:before {
+  content: "";
+  width: 28px;
+  border-top: 1px solid var(--jade);
+}
+.menu-owner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #eef3ea;
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+.menu-owner small {
+  display: block;
+}
+.work-app .stack {
+  gap: 3px;
+}
+.work-app .stack button,
+.work-app .stack a {
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 550;
+  color: var(--jade);
+  width: 100%;
+}
+.work-app .stack .stack {
+  margin-top: 0;
+}
+.receipt {
+  border-block: 1px solid var(--rule);
+  padding: 10px 0;
+}
+.work-app dialog .line {
+  min-height: 32px;
+  font-size: 14px;
+  gap: 12px;
+  line-height: 1.4;
+  align-items: baseline;
+}
+.work-app dialog .line span:last-child {
+  max-width: 67%;
+  font-weight: 540;
+}
+.work-app dialog .line.strong {
+  font-size: 17px;
+  color: var(--pine);
+  padding-bottom: 12px;
+  border-bottom: 1px dashed #c9d7ca;
+  margin-bottom: 6px;
+}
+.work-app dialog .line.strong span:last-child {
+  font-size: 21px;
+  font-weight: 640;
+}
+.following {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #1b5139;
+  background: #ebf3e6;
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+.work-app dialog > .review-privacy {
+  font-size: 13px;
+}
+.confirm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.confirm-row .primary {
+  flex: 1;
+}
+.confirm-row button.primary,
+.work-app dialog > .primary {
+  margin: 0;
+  min-height: 48px;
+  width: auto;
+  justify-content: space-between;
+}
+.work-app dialog > .primary {
+  margin-top: 17px;
+  width: 100%;
+}
+.confirm-row .outline {
+  flex: none;
+  min-height: 48px;
+}
+@container page (max-width: 620px) {
+  .work-app dialog {
+    padding: 21px 19px 20px;
+    border-radius: 17px;
+  }
+  .work-app .dialog-title h2 {
+    font-size: 25px;
+  }
+  .work-app dialog > .folio {
+    margin-bottom: 4px;
+  }
+  .work-app dialog .line,
+  .work-app dialog > p {
+    font-size: 14px;
+  }
+  .work-app dialog .line {
+    padding: 5px 0;
+    min-height: 28px;
+  }
+  .work-app dialog .line.strong span:last-child {
+    font-size: 17px;
+  }
+  .work-app dialog > p {
+    margin: 9px 0 14px;
+  }
+  .work-app dialog > .review-privacy {
+    font-size: 12px;
+  }
+  .confirm-row {
+    gap: 8px;
+  }
+  .confirm-row .primary,
+  .confirm-row .outline {
+    padding: 0 14px;
+    font-size: 14px;
+    gap: 6px;
+    min-height: 46px;
+  }
+  .following {
+    font-size: 13px;
+    padding: 12px;
+    gap: 10px;
+  }
+}
+@container page (max-width: 385px) {
+  .confirm-row {
+    flex-wrap: wrap-reverse;
+  }
+  .confirm-row .primary,
+  .confirm-row .outline {
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  .work-app dialog {
+    padding: 17px 15px;
+  }
+}

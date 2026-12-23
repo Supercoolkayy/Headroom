@@ -265,9 +265,6 @@ select:focus-visible {
     height: 28px;
     width: 28px;
   }
-  .desk-view .actions.dockable {
-    background-color: #fafbf6;
-  }
   .desk-view .paper,
   .desk-view .action {
     border-radius: 11px;

@@ -1,4 +1,4 @@
-import { Brand } from "./Brand";
+import { Brand, Plane } from "./Brand";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 export const unit = 1000000n;
 export const roles = ["Buyer", "Supplier", "Desk A", "Desk B", "Desk C", "Public view"];
@@ -28,6 +28,18 @@ export function Icon({ name = "arrow" }: { name?: string }) {
     lock: "M6 10V7a6 6 0 0 1 12 0v3M5 10h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2M12 15v2",
     close: "M5 5l14 14M5 19 19 5",
     check: "m5 12 5 5 9-10",
+    sheet: "M14 2H5v20h14V7Zm0 0v5h5M9 12h6M9 16h4",
+    cycle: "M3 5v6h6M3 11a9 9 0 1 1 2 7",
+    clock: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2",
+    book: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6Zm0 0v14",
+    search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",
+    swap: "M3 8h17l-4-4M21 16H4l4 4",
+    eye: "M2 12Q12-4 22 12 12 28 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+    plus: "M4 12h16M12 4v16",
+    info: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 16v-4h-1M12 8.2v.2",
+    wallet: "M20 8V6H5a2 2 0 0 1 0-4h13M3 4v14a2 2 0 0 0 2 2h15v-4M21 11h-5a2 2 0 1 0 0 4h5z",
+    globe: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3q-8 9 0 18 8-9 0-18",
+    branch: "M12 3v4m-8 7v-3h16v3M12 7v7M2 17h4v4H2zM10 17h4v4h-4zM18 17h4v4h-4z",
   };
   return (
     <svg
@@ -45,7 +57,17 @@ export function Icon({ name = "arrow" }: { name?: string }) {
     </svg>
   );
 }
-export function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+export function Modal({
+  title,
+  children,
+  close,
+  kicker,
+}: {
+  title: string;
+  children: ReactNode;
+  close: () => void;
+  kicker?: string;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const trigger = document.activeElement;
@@ -58,7 +80,8 @@ export function Modal({ title, children, close }: { title: string; children: Rea
   }, []);
   return (
     <dialog ref={ref} onCancel={close} onClose={close} aria-labelledby="modal-title">
-      <div className="between">
+      {kicker && <div className="folio">{kicker}</div>}
+      <div className="between dialog-title">
         <h2 id="modal-title">{title}</h2>
         <button type="button" aria-label="Close" onClick={close}>
           <Icon name="close" />
@@ -76,6 +99,8 @@ export function Frame({
   register,
   record,
   isPublic,
+  help,
+  inRegister,
 }: {
   strip: ReactNode;
   profile: ReactNode;
@@ -84,6 +109,8 @@ export function Frame({
   register: () => void;
   record?: () => void;
   isPublic: boolean;
+  help?: () => void;
+  inRegister?: boolean;
 }) {
   const [expanded, set] = useState(false);
   const links = (
@@ -91,12 +118,13 @@ export function Frame({
       <button
         type="button"
         className={!isPublic ? "active" : ""}
+        aria-current={inRegister ? "page" : undefined}
         onClick={() => {
           set(false);
           register();
         }}
       >
-        Receivables
+        <Icon name="sheet" /> Receivables
       </button>
       {record && (
         <button
@@ -107,20 +135,29 @@ export function Frame({
             record();
           }}
         >
-          Public record
+          <Icon name="globe" /> Public record
         </button>
       )}
     </>
   );
   return (
-    <>
+    <div className="work-app">
+      <button type="button" className="skip-work" onClick={() => document.getElementById("content")?.focus()}>
+        Skip to workspace
+      </button>
       <div className="strip">
         <div className="wrap between">{strip}</div>
       </div>
       <header>
         <div className="wrap between">
           <Brand />
-          <nav>{links}</nav>
+          <nav aria-label="Workspace">{links}</nav>
+          {help && (
+            <button type="button" className="guide-button" onClick={help}>
+              <Icon name="book" />
+              <span>Guide</span>
+            </button>
+          )}
           <button
             type="button"
             className="profile"
@@ -138,15 +175,15 @@ export function Frame({
         </div>
       </header>
       {expanded && (
-        <Modal title="Workspace" close={() => set(false)}>
+        <Modal title="Workspace" kicker="Headroom" close={() => set(false)}>
           <div className="stack">
-            {profile}
+            <div className="menu-owner">{profile}</div>
             {links}
             {menu}
           </div>
         </Modal>
       )}
-      <main className="wrap desk-view">
+      <main id="content" tabIndex={-1} className="wrap desk-view">
         {children}
         <div className="desk-credit">
           <span>© {new Date().getFullYear()} Headroom</span>
@@ -155,6 +192,16 @@ export function Frame({
           </a>
         </div>
       </main>
+    </div>
+  );
+}
+function EditorialTitle({ text }: { text: string }) {
+  const splitAt = text.startsWith("Invoice to ") ? 10 : text.lastIndexOf(" ");
+  return splitAt < 1 ? (
+    text
+  ) : (
+    <>
+      {text.slice(0, splitAt)} <em>{text.slice(splitAt + 1)}</em>
     </>
   );
 }
@@ -165,7 +212,6 @@ export function Heading({
   warn,
   meta,
   register,
-  record,
   small,
 }: {
   id: string;
@@ -179,6 +225,7 @@ export function Heading({
 }) {
   return (
     <div className="intro">
+      <div className="hills" aria-hidden="true" />
       <div className="crumb">
         {register && (
           <span className="desktop">
@@ -189,26 +236,25 @@ export function Heading({
           </span>
         )}
         <code>{id}</code>
+        {badge && <span className={"badge" + (warn ? " warn" : "")}>{badge}</span>}
       </div>
       <div className="between title">
         <div>
           <h1>
             {small ? (
               <>
-                <span className="desktop">{title}</span>
-                <span className="mobile">{small}</span>
+                <span className="desktop">
+                  <EditorialTitle text={title} />
+                </span>
+                <span className="mobile">
+                  <EditorialTitle text={small} />
+                </span>
               </>
             ) : (
-              title
+              <EditorialTitle text={title} />
             )}
           </h1>
-          {badge && <span className={"badge" + (warn ? " warn" : "")}>{badge}</span>}
         </div>
-        {record && (
-          <button type="button" className="outline desktop" onClick={record}>
-            View public record <Icon name="external" />
-          </button>
-        )}
       </div>
       <div className="meta">{meta}</div>
     </div>
@@ -251,7 +297,10 @@ export function Paper({
   return (
     <section className="paper">
       <div className="between paper-title">
-        <h2>{title}</h2>
+        <h2>
+          <Icon name="sheet" />
+          {title}
+        </h2>
         {asset && <small>cUSDCMock</small>}
       </div>
       {children}
@@ -301,7 +350,17 @@ export type Entry = {
   amount?: bigint;
   select: () => void;
 };
-export function Register({ entries, create }: { entries: Entry[]; create?: () => void }) {
+export function Register({
+  entries,
+  create,
+  amountLabel = "Amount",
+  sample = false,
+}: {
+  entries: Entry[];
+  create?: () => void;
+  amountLabel?: string;
+  sample?: boolean;
+}) {
   const [q, search] = useState("");
   const [sort, change] = useState<keyof Omit<Entry, "select">>("id");
   const [asc, flip] = useState(true);
@@ -310,10 +369,10 @@ export function Register({ entries, create }: { entries: Entry[]; create?: () =>
     other: "Counterparty",
     due: "Payment date",
     stage: "Stage",
-    amount: "Amount",
+    amount: amountLabel,
   };
   const filtered = entries
-    .filter((e) => (e.id + " " + e.other).toLowerCase().includes(q.toLowerCase()))
+    .filter((e) => (e.id + " " + e.other).toLowerCase().includes(q.toLowerCase().trim()))
     .sort((a, b) => {
       const x = sort === "due" ? Date.parse(a.due) : (a[sort] ?? ""),
         y = sort === "due" ? Date.parse(b.due) : (b[sort] ?? "");
@@ -321,24 +380,57 @@ export function Register({ entries, create }: { entries: Entry[]; create?: () =>
     });
   return (
     <>
-      <div className="between register">
-        <h1>Receivables</h1>
-        {create && (
-          <button type="button" className="primary" onClick={create}>
-            New payable <Icon />
-          </button>
-        )}
-      </div>
-      <section className="paper">
-        <label>
-          Search by reference or counterparty
-          <input type="search" value={q} onChange={(e) => search(e.target.value)} />
+      <Heading
+        id={sample ? "Sample register" : "Testnet register"}
+        title="Your receivables"
+        meta="Open an invoice to see what’s next."
+      />
+      <section className="paper register-paper">
+        <div className="between register">
+          <label className="lookup">
+            <Icon name="search" />
+            <input
+              type="search"
+              placeholder="Reference or counterparty"
+              aria-label="Search by reference or counterparty"
+              value={q}
+              onChange={(e) => search(e.target.value)}
+            />
+          </label>
+          {create && (
+            <button type="button" className="primary" onClick={create}>
+              <Icon name="plus" />
+              New payable
+            </button>
+          )}
+        </div>
+        <div className="result-count" role="status">
+          {filtered.length} {filtered.length === 1 ? "invoice" : "invoices"} · cUSDCMock
+        </div>
+        <label className="small-sort">
+          Sort by
+          <select
+            value={sort + (asc ? "+" : "-")}
+            onChange={(e) => {
+              change(e.target.value.slice(0, -1) as keyof typeof cols);
+              flip(e.target.value.endsWith("+"));
+            }}
+          >
+            {Object.entries(cols).flatMap(([key, name]) =>
+              ["+", "-"].map((dir) => (
+                <option key={key + dir} value={key + dir}>
+                  {name} {dir === "+" ? "↑" : "↓"}
+                </option>
+              )),
+            )}
+          </select>
         </label>
         <div className="cols">
           {(Object.keys(cols) as (keyof typeof cols)[]).map((key) => (
             <button
               type="button"
               key={key}
+              aria-label={"Sort by " + cols[key] + (sort === key && asc ? " descending" : " ascending")}
               onClick={() => {
                 change(key);
                 flip(sort === key ? !asc : true);
@@ -352,12 +444,35 @@ export function Register({ entries, create }: { entries: Entry[]; create?: () =>
           <button key={e.id} type="button" onClick={e.select} className="entry">
             <code>{short(e.id)}</code>
             <span>{e.other}</span>
-            <span>{e.due}</span>
+            <span>
+              <small>Due </small>
+              {e.due}
+            </span>
             <span>{e.stage}</span>
-            <strong>{money(e.amount)}</strong>
+            <strong>
+              <small>{amountLabel}</small>
+              {money(e.amount)}
+              <Icon />
+            </strong>
           </button>
         ))}
-        {!filtered.length && <p>{q ? "No matching receivables." : "No registered payables yet."}</p>}
+        {!filtered.length && (
+          <div className="empty-book">
+            <Plane />
+            <p>{q ? "No matching receivables." : "No registered payables yet."}</p>
+            {q ? (
+              <button className="link" type="button" onClick={() => search("")}>
+                Clear search <Icon name="close" />
+              </button>
+            ) : (
+              <small>
+                {create
+                  ? "Choose New payable to register your first invoice."
+                  : "Open an existing record with its vault address below."}
+              </small>
+            )}
+          </div>
+        )}
       </section>
     </>
   );
@@ -380,7 +495,7 @@ export const verbs = {
   deposit: "Add funds",
   request: "Submit request",
   confirm: "Open funding",
-  propose: "Approve face value",
+  propose: "Approve invoice amount",
   close: "Process batch",
   settle: "Allocate repayment",
   cancel: "Cancel payable",
@@ -389,21 +504,25 @@ export const verbs = {
   create: "Register payable",
 };
 export const effects = {
-  withdraw: "Only the amount the token transfers is deducted. Check your wallet after processing.",
-  deposit: "The vault pulls from your wallet. Only funds received become credit.",
+  withdraw:
+    "Move all available cash to your wallet. Any amount the token cannot transfer stays available here.",
+  deposit:
+    "Move funds from your wallet into this invoice’s vault. Only the amount received becomes available.",
   request:
-    "You can make one request. Your deposit stays locked until the batch runs. You either buy the full amount or pay nothing.",
+    "This is your only request. Your deposit stays locked until processing. You either buy the full amount or pay nothing.",
   confirm:
     "Confirm the amount and open funding. The vault will check requests in the agreed order of A, B, then C.",
   propose: "The supplier will be able to read the proposed amount. The proposal cannot be edited.",
-  close: "Apply requests in the agreed order. Each desk can read its own outcome.",
+  close:
+    "Check requests in order, from Desk A to Desk C. Each desk can see only its own outcome. Any missing request counts as zero.",
   settle:
     "Each party receives its share only when the full amount is available. Running this again cannot pay anyone twice.",
-  cancel: "The payable closes permanently. Deposits can be recovered.",
+  cancel: "This permanently closes the invoice. Each funder can still withdraw its unused deposit.",
   approve:
     "The token allows an operator to move your full balance. This vault restricts pulls to deposits you initiate. Revoke at any time.",
   revoke: "End the vault’s ability to pull your funds.",
-  create: "The buyer, supplier, three desks, payment time, fixed price and order are permanent.",
+  create:
+    "Check the five addresses and dates. The parties, timing, price and order become permanent when you register.",
 };
 export function ReviewDialog({
   review,
@@ -413,6 +532,7 @@ export function ReviewDialog({
   destination,
   live = false,
   children,
+  next,
 }: {
   review: Review;
   close: () => void;
@@ -421,31 +541,61 @@ export function ReviewDialog({
   destination: string;
   live?: boolean;
   children?: ReactNode;
+  next?: string;
 }) {
   return (
-    <Modal title={verbs[review.kind]} close={close}>
-      <p>{effects[review.kind]}</p>
-      <hr />
-      <Row name="Network" value={live ? "BSC testnet · 97" : "Guided example"} />
-      <Row name="Asset" value="cUSDCMock" />
-      <Row name="From" value={source} />
-      <Row name="To" value={destination} />
-      {review.amount !== undefined && (
-        <Row strong name={review.kind === "request" ? "Requested face" : "Amount"} value={review.amount} />
+    <Modal
+      kicker={live ? "Review · Testnet" : "Review · Sample data"}
+      title={verbs[review.kind]}
+      close={close}
+    >
+      <p>
+        {!live && review.kind === "withdraw"
+          ? "Move all available cash to your example wallet. This leaves any future payment unchanged."
+          : effects[review.kind]}
+      </p>
+      <div className="receipt">
+        {review.amount !== undefined && (
+          <Row
+            strong
+            name={
+              review.kind === "request"
+                ? "Requested share"
+                : review.kind === "confirm"
+                  ? "Invoice amount"
+                  : "Amount"
+            }
+            value={review.amount}
+          />
+        )}
+        {review.kind === "request" && review.amount !== undefined && (
+          <Row name="Cost if filled" value={(review.amount * 98n) / 100n} />
+        )}
+        <Row name="Network" value={live ? "BSC testnet · 97" : "Guided example"} />
+        <Row name="Asset" value="cUSDCMock" />
+        <Row name="From" value={source} />
+        <Row name="To" value={destination} />
+        {children}
+      </div>
+      {next && (
+        <div className="following">
+          <Plane />
+          <span>{next}</span>
+        </div>
       )}
-      {review.kind === "request" && review.amount !== undefined && (
-        <Row name="Purchase if filled" value={(review.amount * 98n) / 100n} />
-      )}
-      {children}
-      <hr />
-      <p className="muted">
+      <p className="review-privacy">
         {live
           ? "Addresses, time, action, encrypted handles and operator expiry are public."
           : "Sample data only. This example moves no tokens."}
       </p>
-      <button type="button" className="primary" onClick={commit}>
-        {live ? "Continue" : "Apply in example"} <Icon />
-      </button>
+      <div className="confirm-row">
+        <button type="button" className="outline" onClick={close}>
+          Go back
+        </button>
+        <button type="button" className="primary" onClick={commit}>
+          {live ? "Continue" : "Apply in example"} <Icon />
+        </button>
+      </div>
     </Modal>
   );
 }

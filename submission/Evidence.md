@@ -16,7 +16,7 @@
 
 The testnet checks require dependencies, compiled artifacts, `pnpm identities`, internet access and an unmodified SDK chain preset. Times are single observations, not latency guarantees. Each rerun can generate different handles and blocks. A block link identifies the chain state used for simulation. It cannot show an eth_call as a mined transaction.
 
-[Local test summary](../evidence/checks.json) records 21 contract, 6 model and privacy, and 9 production browser passes. The [homepage browser checks](../tests/home.spec.ts) cover a wallet-free first visit, the exact-fit control, film playback and navigation between 320 and 1920 pixels. Browser coverage includes an [injected provider harness](../tests/wallet.spec.ts) with signing disabled. The desktop and mobile screens used the guided data.
+[Local test summary](../evidence/checks.json) records 21 contract, 6 model and privacy, and 14 production browser passes. The [homepage browser checks](../tests/home.spec.ts) cover a wallet-free first visit, the exact-fit control, film playback and navigation between 320 and 1920 pixels. The [guided workflow checks](../tests/guidance.spec.ts) cover role handoffs, insufficient credit, cancellation, cumulative limits and staged repayment. Browser coverage includes an [injected provider harness](../tests/wallet.spec.ts) with signing disabled. The desktop and mobile screens used the guided data.
 
 [Read permit](../evidence/permit.json) was signed in 981 ms with a fresh empty Node wallet using `pnpm permit`. The SDK validated it for cUSDCMock, excluded the registry and found no permit in a new session. No private amount, signature or transport key was exported. This is independent of wallet extension and live KMS checks.
 
