@@ -187,3 +187,19 @@
     padding: 17px 15px;
   }
 }
+@media (max-height: 755px) {
+  .work-app dialog:has(.receipt) {
+    padding-top: 15px;
+  }
+  .work-app dialog .receipt {
+    padding-block: 7px;
+  }
+  .work-app dialog .receipt .line {
+    padding-block: 3px;
+    min-height: 26px;
+  }
+  .work-app dialog .following {
+    padding-block: 10px;
+    margin-top: 10px;
+  }
+}
