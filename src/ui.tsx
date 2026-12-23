@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Brand } from "./Brand";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 export const unit = 1000000n;
 export const roles = ["Buyer", "Supplier", "Desk A", "Desk B", "Desk C", "Public view"];
 export const short = (s: string) => (s.length > 20 ? s.slice(0, 7) + "…" + s.slice(-5) : s);
@@ -46,10 +47,14 @@ export function Icon({ name = "arrow" }: { name?: string }) {
 }
 export function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const trigger = document.activeElement;
     const d = ref.current;
     d?.showModal();
-    return () => d?.close();
+    return () => {
+      d?.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog ref={ref} onCancel={close} onClose={close} aria-labelledby="modal-title">
@@ -71,7 +76,6 @@ export function Frame({
   register,
   record,
   isPublic,
-  home,
 }: {
   strip: ReactNode;
   profile: ReactNode;
@@ -80,7 +84,6 @@ export function Frame({
   register: () => void;
   record?: () => void;
   isPublic: boolean;
-  home: () => void;
 }) {
   const [expanded, set] = useState(false);
   const links = (
@@ -116,10 +119,7 @@ export function Frame({
       </div>
       <header>
         <div className="wrap between">
-          <button className="brand" type="button" onClick={home}>
-            <img src="/h.svg" alt="" />
-            Headroom
-          </button>
+          <Brand />
           <nav>{links}</nav>
           <button
             type="button"
@@ -146,7 +146,15 @@ export function Frame({
           </div>
         </Modal>
       )}
-      <main className="wrap">{children}</main>
+      <main className="wrap desk-view">
+        {children}
+        <div className="desk-credit">
+          <span>© {new Date().getFullYear()} Headroom</span>
+          <a href="#/">
+            About Headroom <Icon name="external" />
+          </a>
+        </div>
+      </main>
     </>
   );
 }
@@ -383,11 +391,14 @@ export const verbs = {
 export const effects = {
   withdraw: "Only the amount the token transfers is deducted. Check your wallet after processing.",
   deposit: "The vault pulls from your wallet. Only funds received become credit.",
-  request: "Your deposit locks until processing. One request is allowed. A fill is all or nothing.",
-  confirm: "Freeze this face value and open the agreed funding window. Priority runs A, B, C.",
+  request:
+    "You can make one request. Your deposit stays locked until the batch runs. You either buy the full amount or pay nothing.",
+  confirm:
+    "Confirm the amount and open funding. The vault will check requests in the agreed order of A, B, then C.",
   propose: "The supplier will be able to read the proposed amount. The proposal cannot be edited.",
   close: "Apply requests in the agreed order. Each desk can read its own outcome.",
-  settle: "All claims are credited together only if full payment is available. Repeating is safe.",
+  settle:
+    "Each party receives its share only when the full amount is available. Running this again cannot pay anyone twice.",
   cancel: "The payable closes permanently. Deposits can be recovered.",
   approve:
     "The token allows an operator to move your full balance. This vault restricts pulls to deposits you initiate. Revoke at any time.",

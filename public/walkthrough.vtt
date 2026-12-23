@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:08.000
+Alder needs cash before its invoice is due. Two funders can help without seeing each other’s share.
+
+00:00:08.000 --> 00:00:15.000
+How does Headroom stop a third funder from buying more than remains?
+
+00:00:15.000 --> 00:00:25.000
+In this example, Fenwick approves a 10,000 invoice. Alder checks the encrypted amount before opening it to funders.
+
+00:00:25.000 --> 00:00:32.000
+The funders agree on the order in advance. Each pays 98 today for 100 if the buyer pays in full.
+
+00:00:32.000 --> 00:00:40.000
+Each funding desk deposits 6,000. Submitting a request locks that desk’s funds until the batch closes.
+
+00:00:40.000 --> 00:00:48.000
+Desk A offers 5,880 today for a 6,000 share of the invoice.
+
+00:00:48.000 --> 00:00:56.000
+Desk B requests a 3,000 share. If the request fits, it will pay 2,940.
+
+00:00:56.000 --> 00:01:02.000
+Desk C asks for 2,000. It cannot see the other requests.
+
+00:01:02.000 --> 00:01:15.000
+Headroom checks each request against the encrypted balance. A and B both fit. Alder can withdraw 8,820 today and keeps a claim for 1,000.
+
+00:01:15.000 --> 00:01:26.000
+C’s request must fit in full. It costs C nothing when it doesn’t fit, and the entire 6,000 deposit is available immediately.
+
+00:01:26.000 --> 00:01:36.000
+The public record shows when the batch closed. The amounts and individual results stay private.
+
+00:01:36.000 --> 00:01:43.000
+In a local contract test, a second wallet tries to decrypt a private result. The permission check denies access.
+
+00:01:43.000 --> 00:01:50.000
+A BNB testnet node simulated 45 calls across 13 temporary blocks. Live deployment and decryption are still pending.
+
+00:01:50.000 --> 00:01:58.000
+Fenwick makes one payment for the whole invoice. The buyer cannot see how much each funder bought.
+
+00:01:58.000 --> 00:02:05.000
+A partial payment would stay in Fenwick’s account in the vault. Here the full 10,000 is available.
+
+00:02:05.000 --> 00:02:12.000
+The vault splits the payment. A receives 6,000, B receives 3,000 and Alder receives the last 1,000.
+
+00:02:12.000 --> 00:02:17.000
+Trying again leaves every balance unchanged.
+
+00:02:17.000 --> 00:02:25.000
+Alder withdrew 8,820 and can now take another 1,000. That brings the total to 9,820. Financing the invoice cost 180.
+
+00:02:25.000 --> 00:02:35.000
+On a fresh invoice, only C’s request changes. This time C buys the remaining 1,000 for 980.
+
+00:02:35.000 --> 00:02:45.000
+Run pnpm model and pnpm test to check the results. Processing the batch locally used 3,183,064 HCU.
+
+00:02:45.000 --> 00:02:53.000
+Addresses, timing and token wrapping can reveal clues. The buyer must register each invoice only once and pay it.
+
+00:02:53.000 --> 00:03:00.000
+Try the guided example. Switch roles to see who knows what, or choose “Replay from approval” to start again.

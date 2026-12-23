@@ -1,9 +1,19 @@
 # Headroom
 
-A supplier can sell part of a buyer-approved invoice to more than one funding desk. Publishing the remaining capacity lets competitors infer positions. Marking the invoice spent after one purchase cuts off legitimate funding.
+**One invoice. Many funders. Private by design.**
 
-Headroom gives each payable its own vault. The buyer encrypts the face. The supplier verifies that amount before the window opens. Each desk deposits confidential test tokens and submits one request. The vault checks cash and capacity in a fixed order, accepts a whole request or assigns zero, and makes only the combined advance available to the supplier. A single full payment funds the purchased claims and the supplier’s retained share.
+Headroom helps suppliers get paid early by selling portions of a buyer-approved invoice. Two funders can buy different portions without seeing each other’s positions. A third cannot buy more than remains.
 
-The guided example shows what each role can see. The source includes Solidity contracts, the browser client, independent accounting tests and reproducible BSC testnet checks. The buyer remains responsible for registration and payment. This prototype does not establish invoice authenticity or legal title.
+The buyer approves the amount and the supplier checks it. Each funder deposits cash and makes one request. Using Zama’s fully homomorphic encryption, the invoice vault checks two things while the amounts stay encrypted. Does the purchase fit within the invoice? Has the funder put up enough cash? The vault processes requests in an agreed order and fills each in full or leaves the cash untouched.
 
-**Publication gate** — replace this status only after confirming a funded BSC deployment, independent receipts, private reads and hosted demo. No public release yet.
+In the guided example, Alder Works has a 10,000 invoice due in January. Two funders buy 9,000 between them at 98 per 100. Alder can withdraw 8,820 in December. A third funder asks for 2,000 and keeps its entire deposit. Try 1,000 on a fresh invoice and the purchase fits exactly.
+
+When the buyer pays the full 10,000, the vault splits that single payment among the funders and Alder. Alder receives the remaining 1,000 for total proceeds of 9,820. Getting paid early cost Alder 180.
+
+Addresses and timing remain visible. The buyer must register each invoice honestly and repay it. Headroom cannot verify an invoice’s authenticity, establish legal ownership or guarantee repayment.
+
+---
+
+**Publication note · internal**
+
+Headroom is a BNB Smart Chain testnet prototype. The guided example uses fictional companies and sample amounts. Local tests and a 45-call testnet simulation passed. A funded deployment, independent receipt checks, signed testnet decryption, a denied read from another wallet and public hosting remain outstanding. Update this note only after verifying those results. Obtain approval before publishing.

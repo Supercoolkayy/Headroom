@@ -1,8 +1,8 @@
 {
-  "origin": "Windows clean checkout · Hardhat 31337 cleartext host",
+  "origin": "Windows · Chrome and Hardhat 31337 cleartext host",
   "contracts": 21,
   "model": 6,
-  "browser": 5,
+  "browser": 9,
   "differential": 15,
   "acl": [
     "✔ compares two private amounts and denies the second wallet",

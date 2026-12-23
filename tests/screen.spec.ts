@@ -15,7 +15,7 @@ async function apply(page: Page, name: string) {
   await page.getByText("Apply in example").click();
 }
 test("role comparison, financial loop, exact fit and shortfall", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/demo");
   await expect(page.locator(".amount b")).toHaveText("8,820.00");
   await apply(page, "Review withdrawal");
   await switchTo(page, 4);
@@ -41,7 +41,7 @@ test("role comparison, financial loop, exact fit and shortfall", async ({ page }
   await expect(page.locator(".amount b")).toHaveText("1,000.00");
 });
 test("approval through batch, register, keyboard, empty results and mode boundary", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/demo");
   await page.getByText("Replay from approval").click();
   await apply(page, "Review terms");
   for (let i = 0; i < 3; i++) {
@@ -74,7 +74,7 @@ test("responsive statements, keyboard and disconnected public route", async ({ p
   page.on("requestfailed", (r) => {
     if (r.url().includes("wasm")) errors.push("WASM request failed");
   });
-  await page.goto("/");
+  await page.goto("/#/demo");
   for (const width of [1440, 1280, 1024, 768, 390, 360, 720, 320]) {
     await page.setViewportSize({ width, height: width > 900 ? 960 : width === 720 ? 480 : 844 });
     for (const id of [1, 4, 0, 5]) {

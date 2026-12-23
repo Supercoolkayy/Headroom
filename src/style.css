@@ -26,6 +26,9 @@ ol,
 button {
   margin: 0;
 }
+body {
+  container: page / inline-size;
+}
 body:has(dialog[open]) {
   overflow: hidden;
 }
@@ -209,7 +212,7 @@ footer,
 header .wrap {
   height: 76px;
   justify-content: flex-start;
-  gap: clamp(32px, 7vw, 106px);
+  gap: clamp(32px, 7cqw, 106px);
 }
 .strip .wrap {
   min-height: 44px;
@@ -677,7 +680,7 @@ footer {
 }
 dialog {
   border: 1px solid var(--line);
-  width: min(486px, 94vw);
+  width: min(486px, 94cqw);
   border-radius: 8px;
   color: inherit;
   padding: 20px 28px 28px;
@@ -785,7 +788,7 @@ footer button:last-child {
 .register + .paper label {
   max-width: 460px;
 }
-@media (max-width: 1100px) {
+@container page (max-width: 1100px) {
   .wrap {
     width: calc(100% - 64px);
   }
@@ -823,7 +826,7 @@ footer button:last-child {
     gap: 16px;
   }
 }
-@media (max-width: 900px) {
+@container page (max-width: 900px) {
   .desktop,
   .strip .desktop,
   .title .desktop,
@@ -887,11 +890,11 @@ footer button:last-child {
     grid-template-columns: 1fr 1.2fr 1fr 1.2fr 1fr;
   }
 }
-@media (max-width: 620px) {
+@container page (max-width: 620px) {
   .wrap {
     width: calc(100% - 40px);
   }
-  body {
+  #root {
     font-size: 15px;
   }
   h1 {
@@ -955,7 +958,7 @@ footer button:last-child {
     margin-top: 16px;
   }
   .amount b {
-    font-size: clamp(30px, 8.8vw, 36px);
+    font-size: clamp(30px, 8.8cqw, 36px);
   }
   .line,
   .line.strong {
@@ -994,12 +997,10 @@ footer button:last-child {
   .actions.dockable small {
     order: -1;
   }
-  body:has(.dockable) main {
+  #root:has(.dockable) main {
     padding-bottom: calc(130px + env(safe-area-inset-bottom));
   }
-  html {
-    scroll-padding-bottom: 150px;
-  }
+
   .intro:has(+ .buyer) .badge:not(.warn) {
     display: none;
   }
@@ -1105,5 +1106,11 @@ footer button:last-child {
   select,
   summary {
     transition: none;
+  }
+}
+
+@media (max-width: 620px) {
+  html {
+    scroll-padding-bottom: 150px;
   }
 }

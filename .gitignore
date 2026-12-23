@@ -14,3 +14,4 @@ playwright-report/
 .private/
 *.webm
 *.mp4
+!public/walkthrough.mp4

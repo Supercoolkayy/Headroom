@@ -439,7 +439,7 @@ export default function Live({ path }: { path: string[] }) {
       <strong>BSC testnet · 97</strong>
       <div className="between testnet">
         {!pub && wallet}
-        <a href="#/">
+        <a href="#/demo">
           Guided example <Icon />
         </a>
       </div>
@@ -481,8 +481,7 @@ export default function Live({ path }: { path: string[] }) {
   return (
     <Frame
       strip={strip}
-      menu={<a href="#/">Guided example</a>}
-      home={() => navigate()}
+      menu={<a href="#/demo">Guided example</a>}
       register={() => navigate()}
       profile={profile}
       isPublic={pub}
@@ -592,15 +591,20 @@ export default function Live({ path }: { path: string[] }) {
           />
           {!factory ? (
             <div className="grid public">
-              <Paper title="No registry configured" asset={false}>
+              <Paper title="Try confidential financing" asset={false}>
                 <p>
-                  This build has no published Headroom deployment. Live statements and writes require a
-                  registered vault.
+                  Headroom hasn’t been deployed on this testnet yet. Use the guided example to finance a
+                  sample invoice, switch roles and follow a repayment. No wallet needed.
                 </p>
                 <p className="muted">
-                  You can inspect the sponsor’s token or check browser encryption using a test wallet. The
-                  check runs read-only calls and moves no tokens.
+                  Connect a test wallet to check encryption in your browser against the sponsor’s token. This
+                  read-only check moves no tokens.
                 </p>
+                {!pub && (
+                  <a href="#/demo" className="outline demo-return">
+                    Try the guided example <Icon />
+                  </a>
+                )}
                 {!pub && account && !wrong && (
                   <button
                     className="primary"
@@ -628,6 +632,16 @@ export default function Live({ path }: { path: string[] }) {
                 <h3>Test asset</h3>
                 <p>cUSDCMock · ERC-7984</p>
                 {link(token)}
+                <hr />
+                <h3>Vault contract</h3>
+                <div className="source-links">
+                  <a href="/contracts/Vault.sol">
+                    Source <Icon name="external" />
+                  </a>
+                  <a href="/contracts/Vault.json">
+                    ABI <Icon name="external" />
+                  </a>
+                </div>
               </aside>
             </div>
           ) : create ? (
@@ -704,7 +718,7 @@ export default function Live({ path }: { path: string[] }) {
           Refresh record
         </button>
         {factory && link(factory)}
-        <a href="#/">Back to guided example</a>
+        <a href="#/demo">Back to guided example</a>
       </footer>
       {review && account && factory && (deal || review.kind === "create") && (
         <ReviewDialog

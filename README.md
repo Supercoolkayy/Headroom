@@ -2,11 +2,23 @@
 
 **Two desks can finance one invoice without seeing each other’s positions. A third cannot buy more than remains.**
 
-Headroom is a hackathon prototype for supplier financing on BNB Smart Chain testnet. It combines a buyer-scoped register, one isolated vault per payable, encrypted allocation and confidential token backing. The first screen is an interactive **sample**. A funded Headroom instance and the four public submission links are still missing.
+Headroom helps suppliers get cash before an invoice is due. Multiple funders can buy shares of a buyer-approved invoice. The vault checks each request against the remaining invoice value and the funder’s deposit under encryption. When the buyer pays in full, the vault splits one payment among the funders and the supplier.
+
+This is a BNB Smart Chain testnet prototype. The homepage simulator and guided example use the same local accounting model and fictional data. Neither requires a wallet or moves tokens. A funded deployment and the four public submission links are still pending.
+
+## Where to start
+
+| View                                                                 | What to try                                                                                       |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [Home](http://127.0.0.1:48732/) · `/`                                | Explore the invoice simulator or use the watch button for the three-minute captioned walkthrough. |
+| [Guided example](http://127.0.0.1:48732/#/demo) · `/#/demo`          | Open Alder’s supplier statement and switch roles. No wallet required.                             |
+| [Testnet workspace](http://127.0.0.1:48732/#/testnet) · `/#/testnet` | Inspect testnet evidence or connect a disposable chain 97 wallet.                                 |
+
+Select the Headroom logo in the app header to return home.
 
 ## One minute for judges
 
-1. Open the [local preview](http://127.0.0.1:48732/) after starting it below. Alder has 8,820 available and a further 1,000 claim. The financing cost is 180. Toggle **Desk C** in the top bar. Cedar has no allocation and retains 6,000.
+1. Start the local preview below and open the [guided example](http://127.0.0.1:48732/#/demo). Alder can withdraw 8,820 today and receive 1,000 more if the buyer pays in full. Financing costs 180. Choose **Desk C** in the top bar. Cedar has no allocation and retains its entire 6,000 deposit.
 2. Select **Compare with public record**. Neither the position nor the supplier’s residual appears. Switch to **Buyer**, review a deposit, allocate payment and retry. Switch back to Supplier to reconcile. Use **Review withdrawal** to take free cash.
 3. **Try exact fit** opens a fresh sample with C buying 1,000 for 980. **Try shortfall** opens another with 9,900 deposited against 10,000 and an earlier advance withdrawn. Add 100, allocate, then check the supplier’s remaining 1,000. **Replay from approval** walks through all three deposits and order reviews. The account menu contains mobile navigation.
 4. **Open testnet** clears the sample session. An unconfigured build explicitly says so. A browser with an injected chain 97 wallet can check real encrypted input proofs against the sponsor token even before deployment. This check only simulates calls. See [recorded observations](submission/Evidence.md).
@@ -31,10 +43,19 @@ pnpm typecheck
 pnpm model
 pnpm test
 pnpm browser
-pnpm record
 ```
 
-The capture command writes a silent, captioned local file under submission. Browser tests store screenshots in test-results/shots. CI only runs local checks. Do not include private logs, generated identities or test caches when sharing the project.
+Browser tests store screenshots in `test-results/shots`. CI only runs local checks. Keep private logs, generated identities and test caches out of shared copies.
+
+To refresh the homepage video, build the latest screens, record them, then rebuild to include the new video.
+
+```powershell
+pnpm build
+pnpm record
+pnpm build
+```
+
+Recording generates the tracked web copy at `public/walkthrough.mp4` and the Git-ignored submission copy at `submission/Headroom.mp4`. Both contain the same silent, captioned 180-second walkthrough with local tests and a testnet simulation. See the [shot list](submission/Video.md) for the live evidence still required.
 
 ## Chain 97 without a broadcast
 
@@ -80,7 +101,7 @@ No public host is configured. After authorization and a successful live rehearsa
 
 ## Verification and permissions
 
-A clean Windows install passed 21 Hardhat tests, 6 model and privacy tests and 5 production browser tests. Local tests include 600 seeded books and 15 separate contract comparisons. The local close measured 2,988,647 gas, 3,183,064 HCU and 1,248,000 depth. The chain 97 rehearsal measured 1,489,211 simulated gas for the close. Browser encryption took 19.537 seconds for two inputs on one run. Signing a separate in-memory SDK permit took 981 ms. No live decryption time or mined gas figure is available. These are individual observations. See [evidence and reproduction commands](submission/Evidence.md).
+The Windows checks passed 21 Hardhat tests, 6 model and privacy tests and 9 production browser tests, including the landing page, sample calculator, film, navigation and responsive layout. Local tests include 600 seeded books and 15 separate contract comparisons. The local close measured 2,988,647 gas, 3,183,064 HCU and 1,248,000 depth. The chain 97 rehearsal measured 1,489,211 simulated gas for the close. Browser encryption took 19.537 seconds for two inputs on one run. Signing a separate in-memory SDK permit took 981 ms. No live decryption time or mined gas figure is available. These are individual observations. See [evidence and reproduction commands](submission/Evidence.md).
 
 | Output                                  | Buyer   | Supplier      | Funders         | Public  |
 | --------------------------------------- | ------- | ------------- | --------------- | ------- |

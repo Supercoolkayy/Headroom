@@ -1,6 +1,8 @@
 # Three-minute pitch and shot list
 
-The local cut uses captioned browser captures. The guided example keeps the sample strip visible. At 1:36 the testnet workspace displays the local ACL results and the BSC simulation record for fourteen seconds. Record the live proof separately once a deployment exists. Avoid wallet prompts, private browser history and unrelated accounts. Replace those two evidence shots with a signed denial and the matching explorer record before submitting.
+The homepage watch button plays a silent, captioned 180-second walkthrough. It begins on the supplier statement at `/#/demo`, with the sample label visible. At 1:36 the testnet workspace at `/#/testnet` shows the local permission tests and BSC simulation for fourteen seconds. No wallet connection is required to watch.
+
+Before submitting, replace those two evidence shots with a signed denial and the matching explorer record once a funded deployment exists. Keep wallet prompts, private browser history and unrelated accounts out of the recording.
 
 | Clock     | Screen action                                                                                            | Narration                                                                                                                                                                                                                     |
 | --------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -12,4 +14,14 @@ The local cut uses captioned browser captures. The guided example keeps the samp
 | 2:25–2:45 | Exact-fit control and the evidence index                                                                 | Change only Cedar’s order to 1,000 on a fresh deal. Its purchase now costs 980. Run the model and compare the contract tests.                                                                                                 |
 | 2:45–3:00 | Public record and rerun controls                                                                         | The chain exposes addresses, timing and public wraps. The buyer must register the payable honestly and fund repayment. Choose Replay from approval to test it yourself.                                                       |
 
-Run `pnpm build`, then `pnpm record`. This uses local Chrome on Windows, captures the actual sample screens at 1920 × 1080 and assembles consecutive stills with burned-in captions. It does not record audio, a wallet or a live transaction.
+## Rebuild the walkthrough
+
+Run these commands from the project root in PowerShell.
+
+```powershell
+pnpm build
+pnpm record
+pnpm build
+```
+
+The first build supplies the current screens. The recorder uses local Chrome on Windows to capture 22 stills at 1920 × 1080 and assemble them with burned-in captions. It refreshes [the caption timings](Captions.md), the tracked [web copy](../public/walkthrough.mp4) and the Git-ignored [submission copy](Headroom.mp4). The final build includes the updated web copy in `dist/`. Open the homepage and play the result before sharing it.

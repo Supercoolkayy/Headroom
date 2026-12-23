@@ -1,26 +1,26 @@
 # Guided example captions
 
-| Time      | Caption                                                                                                                 |
-| --------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 0–8 s     | Can a third funder buy too much if no one can see what the first two bought?                                            |
-| 8–15 s    | One buyer-approved invoice. Three independent desks. The supplier sees just the combined financing statement.           |
-| 15–25 s   | Fenwick approves 10,000. Alder checks the proposed face before opening funding. This walkthrough uses sample data.      |
-| 25–32 s   | The desks agree on priority before funding. Each pays 98 for a claim of 100, payable only if the buyer pays.            |
-| 32–40 s   | Each desk prefunds its purchase. An order locks that desk’s credit until the batch closes.                              |
-| 40–48 s   | Desk A requests 6,000. A full purchase would use 5,880.                                                                 |
-| 48–56 s   | Desk B requests another 3,000. Its purchase costs 2,940.                                                                |
-| 56–62 s   | Desk C requests 2,000. It cannot inspect the other requests.                                                            |
-| 62–75 s   | A and B receive their full claims. Alder can withdraw 8,820 today. The remaining 1,000 depends on repayment.            |
-| 75–86 s   | C receives no allocation. The purchase costs zero. Its 6,000 can be withdrawn without waiting for the buyer.            |
-| 86–96 s   | An observer sees that the batch ran. This sample record has no fabricated transactions or block numbers.                |
-| 96–103 s  | The local contract tests also ask a second wallet to decrypt a protected output. The local permission check rejects it. |
-| 103–110 s | A BSC node ran 45 calls across 13 temporary blocks. A funded deployment and signed testnet reads remain outstanding.    |
-| 110–118 s | One buyer funds the face value. The buyer cannot inspect what each desk bought.                                         |
-| 118–125 s | A short deposit would stay with the buyer. Here the full 10,000 is available.                                           |
-| 125–132 s | The vault credits 6,000 to A, 3,000 to B and 1,000 to Alder. No claim becomes cash before full funding.                 |
-| 132–137 s | A second settlement changes no balances.                                                                                |
-| 137–145 s | Alder withdrew 8,820 and can now take 1,000 more. Total proceeds are 9,820 after the 180 financing cost.                |
-| 145–155 s | A fresh payable changes only C’s request. This time 1,000 fits exactly and costs 980.                                   |
-| 155–165 s | Rerun pnpm model and pnpm test. The local three-desk close measured 3,183,064 HCU.                                      |
-| 165–173 s | Addresses, timing and public wraps can reveal clues. The buyer must register each payable honestly and pay it.          |
-| 173–180 s | Open the guided example and switch views. Choose Replay from approval to run the whole process yourself.                |
+| Time      | Caption                                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 0–8 s     | Alder needs cash before its invoice is due. Two funders can help without seeing each other’s share.                                       |
+| 8–15 s    | How does Headroom stop a third funder from buying more than remains?                                                                      |
+| 15–25 s   | In this example, Fenwick approves a 10,000 invoice. Alder checks the encrypted amount before opening it to funders.                       |
+| 25–32 s   | The funders agree on the order in advance. Each pays 98 today for 100 if the buyer pays in full.                                          |
+| 32–40 s   | Each funding desk deposits 6,000. Submitting a request locks that desk’s funds until the batch closes.                                    |
+| 40–48 s   | Desk A offers 5,880 today for a 6,000 share of the invoice.                                                                               |
+| 48–56 s   | Desk B requests a 3,000 share. If the request fits, it will pay 2,940.                                                                    |
+| 56–62 s   | Desk C asks for 2,000. It cannot see the other requests.                                                                                  |
+| 62–75 s   | Headroom checks each request against the encrypted balance. A and B both fit. Alder can withdraw 8,820 today and keeps a claim for 1,000. |
+| 75–86 s   | C’s request must fit in full. It costs C nothing when it doesn’t fit, and the entire 6,000 deposit is available immediately.              |
+| 86–96 s   | The public record shows when the batch closed. The amounts and individual results stay private.                                           |
+| 96–103 s  | In a local contract test, a second wallet tries to decrypt a private result. The permission check denies access.                          |
+| 103–110 s | A BNB testnet node simulated 45 calls across 13 temporary blocks. Live deployment and decryption are still pending.                       |
+| 110–118 s | Fenwick makes one payment for the whole invoice. The buyer cannot see how much each funder bought.                                        |
+| 118–125 s | A partial payment would stay in Fenwick’s account in the vault. Here the full 10,000 is available.                                        |
+| 125–132 s | The vault splits the payment. A receives 6,000, B receives 3,000 and Alder receives the last 1,000.                                       |
+| 132–137 s | Trying again leaves every balance unchanged.                                                                                              |
+| 137–145 s | Alder withdrew 8,820 and can now take another 1,000. That brings the total to 9,820. Financing the invoice cost 180.                      |
+| 145–155 s | On a fresh invoice, only C’s request changes. This time C buys the remaining 1,000 for 980.                                               |
+| 155–165 s | Run pnpm model and pnpm test to check the results. Processing the batch locally used 3,183,064 HCU.                                       |
+| 165–173 s | Addresses, timing and token wrapping can reveal clues. The buyer must register each invoice only once and pay it.                         |
+| 173–180 s | Try the guided example. Switch roles to see who knows what, or choose “Replay from approval” to start again.                              |

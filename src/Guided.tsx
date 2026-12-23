@@ -139,7 +139,7 @@ export default function Guided() {
     <>
       <span className="guide">
         <span className="desktop">
-          <span className="bars">▟</span> Guided example <i />
+          <span className="guide-marker" aria-hidden="true" /> Guided example <i />
         </span>
         Sample data
       </span>
@@ -219,7 +219,6 @@ export default function Guided() {
           {actions}
         </div>
       }
-      home={reset}
       register={register}
       record={record}
       isPublic={pub}
@@ -257,7 +256,13 @@ export default function Guided() {
               <h2>Visible activity</h2>
               <Timeline items={history} />
               <hr />
-              <p className="muted">Submission alone does not confirm payment.</p>
+              <p className="muted">
+                {b.attempts
+                  ? "A submitted repayment does not prove that the buyer paid in full."
+                  : phase === 3
+                    ? "You can see that the vault ran the batch. Only each funder can check its own result."
+                    : "The invoice amount is visible only to the buyer and supplier."}
+              </p>
             </section>
             <aside className="action">
               <h3>
@@ -284,7 +289,7 @@ export default function Guided() {
             register={register}
             title={
               role === 1
-                ? names[0]
+                ? "Invoice to " + names[0]
                 : role === 0
                   ? phase === 3
                     ? "Review repayment"
@@ -297,14 +302,14 @@ export default function Guided() {
             meta={
               <>
                 <span className="desktop">
-                  Invoice {id}
+                  {role === 1 ? "You’re the supplier" : role === 0 ? "You’re the buyer" : roles[role]}
                   <i>/</i>
-                  {role > 1 ? roles[role] : "Issued 08 Dec 2026"}
+                  {role === 1 ? "Approved 08 Dec 2026" : role === 0 ? "Supplier · " + names[1] : names[role]}
                   <i>/</i>
                   {role > 1 ? "Payment due" : "Due"} {due}
                 </span>
                 <span className="mobile">
-                  {names[role]} <i>/</i> {due}
+                  {role === 1 ? "Buyer · " + names[0] : names[role]} <i>/</i> {due}
                 </span>
               </>
             }

@@ -45,7 +45,7 @@ test("injected provider lifecycle, wrong network, account switch and refresh", a
   await expect(page.getByText("Connect wallet", { exact: true })).toBeVisible();
 });
 test("phone navigation and an actual 200 percent CSS zoom", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/demo");
   await page.getByText("Net advance").waitFor();
   await page.evaluate(() => {
     document.documentElement.style.zoom = "2";

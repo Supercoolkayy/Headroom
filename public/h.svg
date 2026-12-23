@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 28" fill="#07594b"><path d="M0 0h6v15h10v13h-6v-8H6v8H0zM10 0h6v7h4V0h6v28h-6V12H10z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" fill="none">
+  <title>Headroom</title>
+  <path fill="#073d2b" d="M1 7 13 1v32L1 39zM29 9 41 3v32l-12 6z"/>
+  <path fill="#136843" d="M1 7 13 1v14L1 21zM29 27l12-6v14l-12 6z"/>
+  <path fill="#001f17" d="m1 21 12-6v18zM41 21 29 27V9z"/>
+  <path fill="#348052" d="M1 21 41 3 29 21 1 34z"/>
+  <path fill="#8cba68" d="M1 21 41 3 13 23z"/>
+</svg>

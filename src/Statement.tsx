@@ -209,9 +209,11 @@ export function Statement(ctx: Context) {
     text = seller
       ? f.paid
         ? "The buyer paid the invoice in full."
-        : f.cash > 0n
-          ? "Your advance is ready. The remaining " + money(f.claim) + " is due when the buyer pays."
-          : "Your remaining claim is due when the buyer pays."
+        : f.claim === 0n
+          ? "The full invoice was financed. No further payment is due to you."
+          : f.cash > 0n
+            ? "Withdraw your advance now. You’ll receive " + money(f.claim) + " when the buyer pays in full."
+            : "Your remaining claim is due when the buyer pays."
       : f.claim === 0n
         ? f.cash > 0n
           ? "Your full deposit is available. No repayment is due to your desk."
@@ -245,7 +247,7 @@ export function Statement(ctx: Context) {
         )}
         <hr />
         <Row name="Assigned face value" value={assigned} />
-        <Row name="Financing cost  (2%)" value={assigned - f.advance} negative />
+        <Row name="Financing cost (2%)" value={assigned - f.advance} negative />
         <hr />
         <Row strong name="Net advance" accent value={f.advance} />
         <Row name={f.paid ? "Credited on repayment" : "Due to you on buyer repayment"} value={f.claim} />
@@ -375,10 +377,10 @@ export function Statement(ctx: Context) {
           {detail}
           <Note>
             {seller
-              ? "Only your aggregate statement is shown. Individual desk positions stay private."
+              ? "You see the combined total. Each funder’s purchase stays private."
               : desk
                 ? "Only your own request and cash balance are shown."
-                : "Individual desk purchases stay private."}
+                : "Only the funders can see their individual purchases."}
           </Note>
         </div>
         <aside className="action">
