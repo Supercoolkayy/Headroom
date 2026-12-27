@@ -1,6 +1,8 @@
 nodeLinker: hoisted
 minimumReleaseAge: 0
 allowBuilds:
+  # The Linux recorder sets the executable bit on its bundled ffmpeg binary.
+  "@ffmpeg-installer/linux-x64": true
   esbuild: true
   keccak: false
   secp256k1: false

@@ -4,7 +4,7 @@ Deadline confirmed against [HackQuest](https://www.hackquest.io/hackathons/BNB-P
 
 ## Four public links
 
-- [ ] [Public codebase](https://github.com/Supercoolkayy/Headroom). Verify the release commit on the public main branch.
+- [x] [Public codebase](https://github.com/Supercoolkayy/Headroom). A signed-out clone verified the [published release](https://github.com/Supercoolkayy/Headroom/commit/f8b53341d4235a51cd8af816081d46e2eb534659), all five original commits and 147 tracked files.
 - [x] [Hosted app](https://headroom-bnb.netlify.app/) and [testnet workspace](https://headroom-bnb.netlify.app/#/testnet). Signed-out desktop and mobile browser checks passed.
 - [ ] Published X thread or article. See the [draft](Thread.md).
 - [x] [Public three-minute video](https://headroom-bnb.netlify.app/walkthrough.mp4). The served MP4 matches the [checked-in video](../public/walkthrough.mp4).
