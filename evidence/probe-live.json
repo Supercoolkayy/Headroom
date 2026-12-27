@@ -1,0 +1,11 @@
+{
+  "chainId": 97,
+  "address": "0xbe5c4eb2f3ca8bf8570237827093ca53084c1215",
+  "hash": "0x3cc452906252c164a6b30c13c3f4fe4b730cfab78a1056c6baf5e9708f99802d",
+  "utc": "2026-12-27T01:40:06.849Z",
+  "method": "Chrome SDK inputs bound to the deployed probe, signed by the disposable buyer in Node. SDK user decryption with role-scoped permits.",
+  "elapsedMs": 15842,
+  "minimumChecked": true,
+  "otherWalletAcl": false,
+  "otherWalletDenied": true
+}

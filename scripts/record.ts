@@ -30,7 +30,8 @@ try {
     const start = frames.length;
     await p.evaluate(
       ({ caption, start }) => {
-        window.scrollTo(0, document.querySelector(".evidence details[open]") ? 105 : 0);
+        const check = document.querySelector(".proof-check[open]");
+        window.scrollTo(0, check ? Math.max(0, check.getBoundingClientRect().top + window.scrollY - 485) : 0);
         const e = document.createElement("div");
         e.id = "captions";
         Object.assign(e.style, {
@@ -125,17 +126,29 @@ try {
   await role(1);
   const deskPage = p;
   p = await browser.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: "reduce" });
-  await p.goto("http://127.0.0.1:48736/#/testnet");
-  await p.getByText("Local permission tests").click({ timeout: 15000 });
-  await shot(
-    7,
-    "In a local contract test, a second wallet tries to decrypt a private result. The permission check denies access.",
+  const report = JSON.parse(readFileSync("evidence/browser-wallet.json", "utf8"));
+  const manifest = JSON.parse(readFileSync("dist/deployment.json", "utf8"));
+  if (
+    report.vault !== manifest.exampleVault ||
+    !report.results.some((r: { probe?: string }) => r.probe === "denied")
+  )
+    throw Error("Repeat the signed browser check before recording.");
+  const frame = readFileSync("evidence/browser-denial.png").toString("base64");
+  await p.setContent(
+    '<body style="margin:0"><img width="1920" height="1080" alt="Recorded testnet read denial" src="data:image/png;base64,' +
+      frame +
+      '"></body>',
   );
-  await p.getByText("Local permission tests").click();
-  await p.getByText("BNB testnet simulation").click();
+  await p.evaluate(() => document.images[0].decode());
   await shot(
     7,
-    "A BNB testnet node simulated 45 calls across 13 temporary blocks. Live deployment and decryption are still pending.",
+    "On BNB testnet, the buyer decrypted the comparison result. A second wallet requested the same result and was denied.",
+  );
+  await p.goto("http://127.0.0.1:48736/#/testnet/public/" + manifest.exampleVault);
+  await p.locator(".live-activity .timeline li").first().waitFor({ timeout: 90000 });
+  await shot(
+    7,
+    "Here’s the first testnet vault. Each link opens a confirmed transaction on BscScan. The amounts stay encrypted.",
   );
   await p.close();
   p = deskPage;

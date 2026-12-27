@@ -1,4 +1,4 @@
-# Evidence index · 23 December 2026 UTC
+# Evidence index · 27 December 2026 UTC
 
 ## What was observed
 
@@ -20,9 +20,39 @@ The testnet checks require dependencies, compiled artifacts, `pnpm identities`, 
 
 [Read permit](../evidence/permit.json) was signed in 981 ms with a fresh empty Node wallet using `pnpm permit`. The SDK validated it for cUSDCMock, excluded the registry and found no permit in a new session. No private amount, signature or transport key was exported. This is independent of wallet extension and live KMS checks.
 
-## Missing evidence
+## Funded chain 97 demonstration
 
-Two independent RPC reads at blocks 150099221 and 150099223 returned zero tBNB for all five local identities. The [deployment manifest](../public/deployment.json) is intentionally empty. No registry, persistent vault, verified source link, transaction hash, signed chain 97 user decryption, live wallet denial, repayment receipt, independent receipt readback or hosted demonstration is claimed. Chain 97 decryption latency is unmeasured. Local model balances and screenshots are never used as replacement receipts. Review [the checklist](Checklist.md) before publication.
+Clean reproduction passed on Windows using the source archive, frozen lockfile and the compiler groups in [compatibility notes](../docs/compatibility.md). The second readback verified the entire runtime, including compiler metadata. BscScan source publication remains separate and has not been performed.
+
+The [signed reconciliation](../evidence/reconciliation.json) checked 15 private statements, five wallet balances, 630 persistent permissions and 15 operator checks across three vaults. It compared 16 historical credits against the final statements using the corresponding test wallet. No recipient was credited at the short-payment block. After full payment, a second settlement left credits unchanged in all three cases. Every role’s vault cash was zero and the test inventory was conserved. These are signed read results checked by the test runner, not facts that a public observer can deduce from receipts.
+
+The [second RPC readback](../evidence/readback.json) verified 107 distinct successful receipts through block 150836480. It matched contract creation, registry and vault relationships, runtime bytecode including immutable values, transaction senders and methods, 56 vault events and three duplicate rejections by read-only simulation. All three batch closes consumed 1,489,211 gas each. Total measured gas was 54,563,320 at 0.1 gwei, or 0.005456332 tBNB. The remaining 0.014543668 tBNB was distributed across five disposable accounts at block 150836470. No mainnet funds were used.
+
+These are accelerated test windows for December 27, 2026 UTC. The labels identify the scripted test inputs. Transaction receipts alone cannot reveal allocation amounts or prove credits.
+
+| Run                                                                                                       | Funding cutoff | Payment due | Confirmed transactions                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------- | -------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Reference](https://headroom-bnb.netlify.app/#/testnet/public/0x9B3aa8a3324860F97334844c5278C0426A3f6347) | 01:47:03       | 01:47:33    | [Close](https://testnet.bscscan.com/tx/0x541b5cb5b7d91dfb572f132902dceb638c61527cca855429026dcee829c5b9de) · [Settlement](https://testnet.bscscan.com/tx/0xce22147b1106a592fc51259662d9caa073ea6172eccb1bfe7f6b5bbeb6530317)                                                                                                                                                                                                                                    |
+| [Exact fit](https://headroom-bnb.netlify.app/#/testnet/public/0x518D74B742a9850C60dE7a0335422a91E1834525) | 01:56:34       | 01:57:04    | [Close](https://testnet.bscscan.com/tx/0x70d16f02b8de07db838cd3770ee5ad1c5818018dd39d4e31376e8bd337c12e3f) · [Settlement](https://testnet.bscscan.com/tx/0xc2880f97c3aa6553123abaa71d490d34aa3dbe9c519786738abc32d8b2fc34df)                                                                                                                                                                                                                                    |
+| [Shortfall](https://headroom-bnb.netlify.app/#/testnet/public/0x5f0284f03daAa5204C400A9c55Ab2BadEE7241c1) | 02:06:00       | 02:06:30    | [First attempt](https://testnet.bscscan.com/tx/0xf733dcaa7c51c106d489d02ec29a16a1656570693786c74c9505144552ccfa5a) · [Top-up](https://testnet.bscscan.com/tx/0xa2225a92d74862a84e70e107e836b0ba4d929aaa4fb0b758cc2c8ab5467d0268) · [Settlement](https://testnet.bscscan.com/tx/0x1b023663f1404a3dfbba725f5c6337941d670247d41b3bddbdcc98caa6798423) · [Retry](https://testnet.bscscan.com/tx/0x15a705930751778d77eb5139a04e510189cc9e4b22c009d81c857271f60d083f) |
+
+The 1440 px and 390 px browser checks compared all three public timelines, 35 encrypted references per vault and the explorer links against independent reads. A browser wallet was unnecessary for these checks. The public timeline in this reference deployment covers the recorded run through its final withdrawal. Further transactions are outside that timeline.
+
+During the shortfall run, Windows temporarily prevented a manifest rename. The saved transaction hash let the runner recover without another broadcast. An immediate read after Desk A withdrew also failed an assertion. Historical state for the blocks directly before and after the withdrawal confirmed the correct movement. The runner now compares balances at the exact blocks and checks already confirmed withdrawals on resume. Block history requires an archive endpoint.
+
+The [manifest](../public/deployment.json) points to a single buyer registry, a comparison probe and three isolated invoice vaults. The [testnet registry](https://testnet.bscscan.com/address/0xe2857c8e79a89649b3892068aff1198b5197ff98) is pinned to cUSDCMock. Every actor started with the same public test inventory. The on-chain transaction amounts for commercial operations are encrypted. Public transaction metadata and the published synthetic test inputs still provide clues.
+
+Chrome 159 generated the [probe inputs](https://testnet.bscscan.com/tx/0x3cc452906252c164a6b30c13c3f4fe4b730cfab78a1056c6baf5e9708f99802d) in 29,434 ms. The buyer’s [first authorized SDK read](../evidence/probe-live.json) took 15,842 ms. The [browser checks](../evidence/browser-wallet.json) used a separate, isolated Chrome context for each test wallet. They exercised the production app with a permit-only test provider. The buyer succeeded and [the second wallet was denied](../evidence/browser-denial.png). No wallet key went into the browser. The separate Node runner signed the transactions.
+
+The public record uses actual receipts. Only the role-scoped checks can confirm economic outcomes. With the original test identities use `pnpm probe:check` and `pnpm browser:wallet` to repeat signed reads. Any fresh checkout can check the public chain data with `pnpm compile`, `pnpm readback`, `pnpm build` and `pnpm browser:live`.
+
+## Hosted release
+
+The [public app](https://headroom-bnb.netlify.app/) serves the [three-minute pitch](https://headroom-bnb.netlify.app/walkthrough.mp4) and [testnet workspace](https://headroom-bnb.netlify.app/#/testnet) without requiring a Netlify login. In clean Chrome sessions at 1440 and 390 px, all 56 public events and 105 encrypted references matched independent BSC testnet queries. The production manifest, browser isolation headers and direct links passed. The 72 static assets matched the build. Netlify adds hosting metadata and a toolbar script to the HTML.
+
+The [hosted test](../scripts/hosted-access.ts) used a fresh unfunded account in a test provider. It signed a single comparison permit, received the [expected denial](../evidence/hosted-denial.png), switched accounts and confirmed that the [other wallet had no invoice role](../evidence/hosted-unassigned.png). Reloading cleared the connection. This test runs without a transaction method. The successful private statement reads above used the local production preview and the original disposable wallets.
+
+The [submission checklist](Checklist.md) tracks the four publication links and the remaining wallet-extension checks.
 
 ## Multi-block rehearsal
 

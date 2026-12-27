@@ -14,6 +14,6 @@ Addresses and timing remain visible. The buyer must register each invoice honest
 
 ---
 
-**Publication note · internal**
+**Supporting evidence**
 
-Headroom is a BNB Smart Chain testnet prototype. The guided example uses fictional companies and sample amounts. Local tests and a 45-call testnet simulation passed. A funded deployment, independent receipt checks, signed testnet decryption, a denied read from another wallet and public hosting remain outstanding. Update this note only after verifying those results. Obtain approval before publishing.
+Headroom is a BNB Smart Chain testnet prototype. The guided example uses fictional companies and sample amounts. The [registered vault](https://testnet.bscscan.com/address/0x9B3aa8a3324860F97334844c5278C0426A3f6347) used the sponsor’s cUSDCMock. The [browser check](../evidence/browser-wallet.json) exercised real read permits, decryption and denial from a second account. [Try Headroom](https://headroom-bnb.netlify.app/) · [Watch the pitch](https://headroom-bnb.netlify.app/walkthrough.mp4) · [View the source](https://github.com/Supercoolkayy/Headroom)

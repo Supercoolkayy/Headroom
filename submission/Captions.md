@@ -13,8 +13,8 @@
 | 62–75 s   | Headroom checks each request against the encrypted balance. A and B both fit. Alder can withdraw 8,820 today and keeps a claim for 1,000. |
 | 75–86 s   | C’s request must fit in full. It costs C nothing when it doesn’t fit, and the entire 6,000 deposit is available immediately.              |
 | 86–96 s   | The public record shows when the batch closed. The amounts and individual results stay private.                                           |
-| 96–103 s  | In a local contract test, a second wallet tries to decrypt a private result. The permission check denies access.                          |
-| 103–110 s | A BNB testnet node simulated 45 calls across 13 temporary blocks. Live deployment and decryption are still pending.                       |
+| 96–103 s  | On BNB testnet, the buyer decrypted the comparison result. A second wallet requested the same result and was denied.                      |
+| 103–110 s | Here’s the first testnet vault. Each link opens a confirmed transaction on BscScan. The amounts stay encrypted.                           |
 | 110–118 s | Fenwick makes one payment for the whole invoice. The buyer cannot see how much each funder bought.                                        |
 | 118–125 s | A partial payment would stay in Fenwick’s account in the vault. Here the full 10,000 is available.                                        |
 | 125–132 s | The vault splits the payment. A receives 6,000, B receives 3,000 and Alder receives the last 1,000.                                       |

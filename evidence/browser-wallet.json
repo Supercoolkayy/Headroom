@@ -1,0 +1,34 @@
+{
+  "chainId": 97,
+  "vault": "0x9B3aa8a3324860F97334844c5278C0426A3f6347",
+  "utc": "2026-12-27T01:58:41.000Z",
+  "browser": "159.0.8154.108",
+  "method": "Production web app in isolated Chrome contexts with an injected test provider. Real scoped signatures from disposable test accounts. Test provider disallows transactions. Values, hiding and disconnection checked.",
+  "widths": [
+    1440,
+    390,
+    360
+  ],
+  "results": [
+    {
+      "role": "Supplier",
+      "ms": 7946,
+      "permits": 1,
+      "contracts": 1,
+      "probe": "denied"
+    },
+    {
+      "role": "C",
+      "ms": 11859,
+      "permits": 2,
+      "contracts": 2
+    },
+    {
+      "role": "Buyer",
+      "ms": 10765,
+      "permits": 2,
+      "contracts": 2,
+      "probe": "authorized"
+    }
+  ]
+}

@@ -12,10 +12,16 @@
 
 6/ If the buyer pays only 9,900, the vault waits for the last 100 before crediting anyone. The buyer still has to register the invoice honestly and pay in full. Addresses and timing stay public.
 
-7/ Try the Headroom guided example. Switch from Supplier to Desk C, then open the public record. Same invoice, three views. Which amounts can you see? #ZamaDeveloperProgram
+7/ Switch from Supplier to Desk C, then open the public record. Same invoice, three views. Which amounts can you see?
+
+Try it https://headroom-bnb.netlify.app/#/demo
+Watch https://headroom-bnb.netlify.app/walkthrough.mp4
+Code https://github.com/Supercoolkayy/Headroom
+
+#ZamaDeveloperProgram
 
 ---
 
-**Publication note · internal**
+**Supporting evidence**
 
-This draft describes the guided example. The funded BSC testnet deployment and live decryption checks are pending. Add a verified status update and working demo, repository and video links before requesting approval to post.
+The amounts above describe the guided example. The [testnet vault](https://testnet.bscscan.com/address/0x9B3aa8a3324860F97334844c5278C0426A3f6347) and [signed browser checks](../evidence/browser-wallet.json) are available. Only the seven numbered posts above are intended for X.

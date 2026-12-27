@@ -1,4 +1,4 @@
-# Compatibility record · 23 December 2026 UTC
+# Compatibility record · 27 December 2026 UTC
 
 [HackQuest](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) lists the Zama deadline as **15 January 2027 at 23:59 UTC**, 17:59 in Saskatoon. The [sponsor brief](https://www.zama.org/post/zama-developer-program-mainnet-season-6-build-confidential-finance-on-bnb-chain) requires BSC testnet, source, documentation, a working web demo, a three-minute pitch and a published X thread or article. Rewards are in cUSDT. Headroom uses only mock USDC on chain 97.
 
@@ -17,6 +17,12 @@ The sponsor links to the [registry](https://testnet.bscscan.com/address/0x84c5B9
 [Token simulation](../evidence/simulation.json) creates ephemeral callers through eth_call. Each case mints and wraps 100 raw test units, grants an operator, attempts to pull 70, 0 or 101 units, returns the encrypted movement and revokes authority. The caller checks ACL access to both returned handles. No actual transactions, final balances or KMS reads result from these calls. [Browser probe](../evidence/browser-probe.json) records two euint64 inputs with a shared proof bound to the sponsor token and a disposable caller. Both public RPC transfer simulations accepted the input proof. This is separate from a signed Headroom transaction.
 
 Primary RPC https://data-seed-prebsc-1-s1.bnbchain.org:8545 and secondary https://bsc-testnet.bnbchain.org both returned chain 97. The [official faucet](https://www.bnbchain.org/en/testnet-faucet) listed a mainnet balance requirement. No mainnet funds were used.
+
+## Live testnet reads
+
+The original deployment compiled Probe independently and Registry with Vault. Hardhat’s all-source build can include additional test-only import mappings in the Solidity metadata. That changes the bytecode hash even when the instructions are the same. `pnpm compile` first builds the complete project for the test artifacts. It then explicitly rebuilds the two deployment groups with the same pinned compiler and settings, and generates the bindings. Use this command before deployment or bytecode readback. A clean unpacked build matched all five deployed runtimes including metadata and compiler-defined immutable slots, and both creation transactions. No metadata was removed or ignored.
+
+The funded run uses the same pinned contracts and SDK. The two BNB endpoints returned a limit error for event logs even over one block on December 27, 2026 UTC. The app verifies the reference runs from confirmed receipts, in manifest order, through the displayed last block. Current terms and encrypted references are read separately. Other vaults use up to the latest 12,000 blocks of [PublicNode BSC testnet](https://bsc-testnet-rpc.publicnode.com) logs. If that service fails the statement remains usable and activity is marked unavailable. PublicNode also supplied historical state for the independent credit check. No private amounts or signatures go into the bundled manifest.
 
 ## Multi-block simulation
 

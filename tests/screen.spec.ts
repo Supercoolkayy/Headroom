@@ -1,6 +1,13 @@
 import { test, expect, type Page } from "@playwright/test";
 import { preview, type PreviewServer } from "vite";
 let server: PreviewServer;
+// Offline suite explicitly covers a fresh checkout before deployment.
+// scripts/live-browser.ts exercises the production manifest without routing.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/deployment.json", (route) =>
+    route.fulfill({ json: { chainId: 97, factory: null, exampleVault: null, probe: null, receipts: [] } }),
+  );
+});
 test.beforeAll(async () => {
   server = await preview({ preview: { port: 48734 } });
 });

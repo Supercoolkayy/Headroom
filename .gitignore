@@ -12,6 +12,8 @@ playwright-report/
 *.tsbuildinfo
 *.local.*
 .private/
+.netlify/
+.vercel/
 *.webm
 *.mp4
 !public/walkthrough.mp4

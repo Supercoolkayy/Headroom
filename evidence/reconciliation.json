@@ -1,0 +1,20 @@
+{
+  "chainId": 97,
+  "utc": "2026-12-27T02:14:32.823Z",
+  "factory": "0xe2857c8e79a89649b3892068aff1198b5197ff98",
+  "vaults": [
+    "0x9B3aa8a3324860F97334844c5278C0426A3f6347",
+    "0x518D74B742a9850C60dE7a0335422a91E1834525",
+    "0x5f0284f03daAa5204C400A9c55Ab2BadEE7241c1"
+  ],
+  "statements": 15,
+  "aclChecks": 630,
+  "operatorChecks": 15,
+  "historicalCredits": 16,
+  "noCreditOnShortfall": true,
+  "unchangedAfterRetry": true,
+  "tokenBalances": 5,
+  "allVaultCashWithdrawn": true,
+  "conserved": true,
+  "method": "Role-scoped signed SDK reads checked against the synthetic model, on-chain persistent permissions and sponsor token balances. No decrypted values retained."
+}

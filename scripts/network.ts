@@ -18,7 +18,7 @@ import { bscTestnet } from "viem/chains";
 import { bscTestnet as protocol } from "@zama-fhe/sdk/chains";
 import { node } from "@zama-fhe/sdk/node";
 import { p, url, check } from "./preflight.ts";
-import { cashAbi, token, underlying, explorer, same } from "../src/chain.ts";
+import { cashAbi, token, underlying, explorer, same, publicReader } from "../src/chain.ts";
 import { Registry } from "../src/generated/Registry.ts";
 import { Vault } from "../src/generated/Vault.ts";
 import { Probe } from "../src/generated/Probe.ts";
@@ -59,25 +59,46 @@ const sdk = wallets.map((w) => session(p, w, node({ timeout: 180000 })));
 const U = 1000000n;
 const save = () => {
   writeFileSync(path + ".tmp", JSON.stringify(file, null, 2) + "\n");
-  renameSync(path + ".tmp", path);
+  // A Windows reader may hold the previous file open for a moment. Retry
+  // only the local atomic replacement, never the transaction broadcast.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      renameSync(path + ".tmp", path);
+      return;
+    } catch (e) {
+      if (attempt >= 12 || !["EPERM", "EBUSY", "EACCES"].includes((e as NodeJS.ErrnoException).code ?? ""))
+        throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.min(500, 50 * (attempt + 1)));
+    }
+  }
 };
 const now = async () => Number((await p.getBlock()).timestamp);
 const done = (label: string) => file.receipts.find((r) => r.label === label);
+let stage = "preflight";
+const journal = () => (existsSync(pending) ? JSON.parse(readFileSync(pending, "utf8")) : null);
 async function tx(label: string, send: () => Promise<Hex>) {
+  stage = label;
   const previous = done(label);
   if (previous) {
     const check = await p.getTransactionReceipt({ hash: previous.hash });
     assert.equal(check.blockHash, previous.blockHash);
+    assert.equal(check.status, "success");
+    if (journal()?.hash === previous.hash) writeFileSync(pending, "null");
     return previous;
   }
-  const waiting = existsSync(pending) ? JSON.parse(readFileSync(pending, "utf8")) : null;
+  const waiting = journal();
   assert(
     !waiting || waiting.label === label,
     "Resume the previous command to reconcile the pending hash first",
   );
   const hash: Hex = waiting?.hash ?? (await send());
   writeFileSync(pending, JSON.stringify({ label, hash }));
-  const receipt = await p.waitForTransactionReceipt({ hash, confirmations: 2, timeout: 180000 });
+  const receipt = await p.waitForTransactionReceipt({
+    hash,
+    confirmations: 2,
+    pollingInterval: 1000,
+    timeout: 180000,
+  });
   if (receipt.status !== "success") {
     writeFileSync(pending, "null");
     throw Error("Reverted " + hash);
@@ -115,7 +136,10 @@ async function deploy(name: "Registry" | "Probe") {
 async function fundGas() {
   for (let i = 1; i < 5; i++) {
     const amount = parseEther("0.002");
-    if ((await p.getBalance({ address: accounts[i] })) < amount && !done("gas-" + i)) {
+    if (
+      journal()?.label === "gas-" + i ||
+      ((await p.getBalance({ address: accounts[i] })) < amount && !done("gas-" + i))
+    ) {
       await tx("gas-" + i, () => wallets[0].sendTransaction({ to: accounts[i], value: amount }));
     }
   }
@@ -145,12 +169,14 @@ async function fixture() {
   }
 }
 async function decrypt(i: number, address: Address, h: Hex) {
+  stage = "authorized read";
   const start = performance.now();
   const [answer] = await sdk[i].decrypt(address, [h]);
   console.log("Authorized read ms", Math.round(performance.now() - start));
   return answer;
 }
 async function denied(i: number, address: Address, h: Hex) {
+  stage = "permission check";
   const permitted = await p.readContract({
     address: protocol.aclContractAddress,
     abi: parseAbi(["function persistAllowed(bytes32,address) view returns(bool)"]),
@@ -164,23 +190,56 @@ async function denied(i: number, address: Address, h: Hex) {
     await sdk[i].decrypt(address, [h]);
   } catch (e) {
     rejected =
-      /not.?allowed|not.?entitled|not.?authorized|permission denied|unauthorized.?user|access denied/i.test(
+      (e as { code?: string })?.code === "NOT_ENTITLED" ||
+      (/not.?allowed|not.?entitled|not.?authorized|permission denied|unauthorized.?user|access denied/i.test(
         String(e),
-      ) && !/timeout|network|fetch failed/i.test(String(e));
+      ) &&
+        !/timeout|network|fetch failed/i.test(String(e)));
   }
   assert(rejected, "No definitive cross-wallet denial. Inspect protocol response privately.");
   console.log("Other wallet denied");
 }
 async function probe(address: Address) {
   await tx("compare", async () => {
-    const enc = (n: bigint) => sdk[0].encrypt(address, accounts[0], n, "euint64");
-    const [a, x] = await enc(4n),
-      [b, y] = await enc(7n);
-    return send(0, encodeFunctionData({ abi: Probe, functionName: "compare", args: [a, b, x, y] }), address);
+    const { browserInput } = await import("./browser-input.ts");
+    const {
+      handles: [a, b],
+      proof,
+      ms,
+      browser,
+    } = await browserInput(address, accounts[0]);
+    console.log("Browser proof ms", ms, "Chromium", browser);
+    const hash = await send(
+      0,
+      encodeFunctionData({ abi: Probe, functionName: "compare", args: [a, b, proof, proof] }),
+      address,
+    );
+    return hash;
   });
   const h = await p.readContract({ address, abi: Probe, functionName: "minimum", args: [accounts[0]] });
-  assert.equal(await decrypt(0, address, h), 4n);
+  const start = performance.now();
+  assert((await decrypt(0, address, h)) === 4n);
+  const elapsedMs = Math.round(performance.now() - start);
   await denied(1, address, h);
+  writeFileSync(
+    "evidence/probe-live.json",
+    JSON.stringify(
+      {
+        chainId: 97,
+        address,
+        hash: done("compare")?.hash,
+        utc: new Date().toISOString(),
+        method:
+          "Chrome SDK inputs bound to the deployed probe, signed by the disposable buyer in Node. SDK user decryption with role-scoped permits.",
+        elapsedMs,
+        minimumChecked: true,
+        otherWalletAcl: false,
+        otherWalletDenied: true,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
 }
 async function runDeal(factory: Address, n: number) {
   const label = "case-" + n + "-",
@@ -283,33 +342,58 @@ async function runDeal(factory: Address, n: number) {
   await call("settle", 0, "settle");
   await call("repeat", 0, "settle");
   assert((await read(0)).paid);
+  const archive = publicReader(process.env.ARCHIVE_RPC_URL || "https://bsc-testnet-rpc.publicnode.com");
+  assert.equal(await archive.getChainId(), 97);
   for (let i = 1; i < 5; i++) {
     const s = await read(i);
     assert.equal(s.credited, claims[i] * U);
-    const alreadySent = !!done(label + "withdraw-" + i);
-    const balance = async () =>
-      decrypt(
-        i,
-        token,
-        await p.readContract({
+    const row = await call("withdraw-" + i, i, "withdraw");
+    // Verify the same before and after snapshots on resume as on a fresh run.
+    // A load-balanced RPC's latest block can trail a just-confirmed receipt.
+    stage = "withdrawal readback " + i;
+    const height = BigInt(row.block);
+    assert.equal((await archive.getBlock({ blockNumber: height })).hash, row.blockHash);
+    const snapshots = await Promise.all(
+      [height - 1n, height].map(async (blockNumber) => {
+        const statement = await archive.readContract({
+          address,
+          abi: Vault,
+          functionName: "statements",
+          args: [accounts[i]],
+          blockNumber,
+        });
+        const wallet = await archive.readContract({
           address: token,
           abi: cashAbi,
           functionName: "confidentialBalanceOf",
           args: [accounts[i]],
-        }),
-      );
-    const before = alreadySent ? undefined : await balance();
-    await call("withdraw-" + i, i, "withdraw");
-    const after = await read(i);
-    assert.equal(after.cash, 0n);
-    if (before !== undefined) assert.equal(await balance(), before + s.cash);
+          blockNumber,
+        });
+        return { cash: statement[1], wallet };
+      }),
+    );
+    const [available, remaining] = await sdk[i].decrypt(
+      address,
+      snapshots.map((s) => s.cash),
+    );
+    const [before, after] = await sdk[i].decrypt(
+      token,
+      snapshots.map((s) => s.wallet),
+    );
+    assert(remaining === 0n && after === before + available, "Exact withdrawal did not reconcile");
+    console.log("Verified withdrawal at block", row.block);
   }
   await call("finished", 0, "withdraw");
 }
 async function main() {
-  assert(["deploy", "fixture", "e2e"].includes(mode));
+  assert(["deploy", "fixture", "e2e", "check-probe"].includes(mode));
   assert.equal(file.chainId, 97);
   await check();
+  if (mode === "check-probe") {
+    assert(file.probe && done("compare"), "Run the live comparison first");
+    await probe(file.probe);
+    return;
+  }
   assert(
     (await p.getBalance({ address: accounts[0] })) > 0n,
     "No tBNB on disposable buyer. Nothing broadcast.",
@@ -344,17 +428,26 @@ async function main() {
     return;
   }
   assert(done("wrap-4"), "Run pnpm fixture first");
-  await probe(file.probe);
+  if (!done("case-0-register") || !existsSync("evidence/probe-live.json")) await probe(file.probe);
   for (let i = 0; i < 3; i++) await runDeal(file.factory, i);
 }
 try {
   await main();
 } catch (e) {
-  console.error(
-    e instanceof assert.AssertionError
-      ? e.message
-      : "Stopped before the next write. Check gas, receipt state, cutoff and RPC or relayer access.",
-  );
+  console.error("Stopped at", stage);
+  let reason: unknown = e;
+  for (let i = 0; reason instanceof Error && i < 6; i++) {
+    const tag = String((reason as { code?: unknown }).code ?? "");
+    console.error(
+      reason.name,
+      /^[A-Z0-9_-]{1,50}$/.test(tag) ? tag : "",
+      reason.stack
+        ?.split("\n")
+        .find((line) => /at .*network\.ts:\d+/.test(line))
+        ?.match(/network\.ts:\d+/)?.[0] ?? "",
+    );
+    reason = reason.cause;
+  }
   process.exitCode = 1;
 } finally {
   for (const s of sdk) s.sdk.dispose();

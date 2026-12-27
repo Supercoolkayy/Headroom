@@ -34,10 +34,10 @@ C’s request must fit in full. It costs C nothing when it doesn’t fit, and th
 The public record shows when the batch closed. The amounts and individual results stay private.
 
 00:01:36.000 --> 00:01:43.000
-In a local contract test, a second wallet tries to decrypt a private result. The permission check denies access.
+On BNB testnet, the buyer decrypted the comparison result. A second wallet requested the same result and was denied.
 
 00:01:43.000 --> 00:01:50.000
-A BNB testnet node simulated 45 calls across 13 temporary blocks. Live deployment and decryption are still pending.
+Here’s the first testnet vault. Each link opens a confirmed transaction on BscScan. The amounts stay encrypted.
 
 00:01:50.000 --> 00:01:58.000
 Fenwick makes one payment for the whole invoice. The buyer cannot see how much each funder bought.

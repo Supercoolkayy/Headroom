@@ -64,6 +64,47 @@ export async function activity(p: PublicClient, t: Terms) {
   return entries;
 }
 export type Entries = Awaited<ReturnType<typeof activity>>;
+export type HistoryIndex = {
+  vaults?: Address[];
+  receipts?: { label: string; hash: Hex; blockHash: Hex; block: string }[];
+};
+// The bundled manifest is a list of pointers. Only a successful chain receipt
+// can supply event titles and ordering. Never trust a label as an event.
+export async function receiptHistory(p: PublicClient, t: Terms, index: HistoryIndex) {
+  const id = index.vaults?.findIndex((a) => same(a, t.address)) ?? -1;
+  if (id < 0) return;
+  const rows = index.receipts?.filter((r) => r.label.startsWith("case-" + id + "-")) ?? [];
+  if (!rows.some((r) => r.label === "case-" + id + "-finished")) return;
+  const events: Entries = [];
+  const hashes = new Set<Hex>();
+  let height = 0n;
+  for (let start = 0; start < rows.length; start += 5) {
+    const group = rows.slice(start, start + 5);
+    const receipts = await Promise.all(group.map((row) => p.getTransactionReceipt({ hash: row.hash })));
+    for (const [i, r] of receipts.entries()) {
+      const row = group[i];
+      if (
+        r.status !== "success" ||
+        r.transactionHash !== row.hash ||
+        r.blockHash !== row.blockHash ||
+        r.blockNumber !== BigInt(row.block) ||
+        r.blockNumber < height ||
+        r.blockNumber < t.created ||
+        r.blockNumber > t.height ||
+        hashes.has(row.hash)
+      )
+        throw Error("Unconfirmed receipt");
+      hashes.add(row.hash);
+      height = r.blockNumber;
+      if (!same(r.to ?? undefined, t.address)) continue;
+      const logs = parseEventLogs({ abi: Vault, logs: r.logs.filter((l) => same(l.address, t.address)) });
+      if (logs.length !== 1) throw Error("Unexpected receipt");
+      events.push({ title: names[logs[0].eventName], block: row.block, hash: r.transactionHash });
+    }
+  }
+  if (!events.length) throw Error("No confirmed activity");
+  return { events, height };
+}
 export async function references(p: PublicClient, address: Address) {
   const v = getContract({ address, abi: Vault, client: p });
   const [buyer, supplier, total, payment, people] = await Promise.all([

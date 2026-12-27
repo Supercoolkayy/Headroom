@@ -3,7 +3,7 @@
   "kind": "Hardhat FHEVM cleartext plugin",
   "metrics": {
     "deposit": {
-      "gas": 1514667,
+      "gas": 1514643,
       "globalHCU": 1276224,
       "maxHCUDepth": 735032
     },

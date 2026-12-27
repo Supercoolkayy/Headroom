@@ -4,24 +4,32 @@
 
 Headroom helps suppliers get cash before an invoice is due. Multiple funders can buy shares of a buyer-approved invoice. The vault checks each request against the remaining invoice value and the funder’s deposit under encryption. When the buyer pays in full, the vault splits one payment among the funders and the supplier.
 
-This is a BNB Smart Chain testnet prototype. The homepage simulator and guided example use the same local accounting model and fictional data. Neither requires a wallet or moves tokens. A funded deployment and the four public submission links are still pending.
+Headroom is deployed on **BNB Smart Chain testnet, chain 97**. The [registry](https://testnet.bscscan.com/address/0xe2857c8e79a89649b3892068aff1198b5197ff98) fixes the buyer and the sponsor’s confidential test token. Open the [first vault](https://testnet.bscscan.com/address/0x9B3aa8a3324860F97334844c5278C0426A3f6347) or inspect the [transaction manifest](public/deployment.json). The homepage calculator and guided example use fictional data on the device. [Try the app](https://headroom-bnb.netlify.app/) · [Watch the three-minute pitch](https://headroom-bnb.netlify.app/walkthrough.mp4) · [Browse the code](https://github.com/Supercoolkayy/Headroom)
 
 ## Where to start
 
-| View                                                                 | What to try                                                                                       |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [Home](http://127.0.0.1:48732/) · `/`                                | Explore the invoice simulator or use the watch button for the three-minute captioned walkthrough. |
-| [Guided example](http://127.0.0.1:48732/#/demo) · `/#/demo`          | Open Alder’s supplier statement and switch roles. No wallet required.                             |
-| [Testnet workspace](http://127.0.0.1:48732/#/testnet) · `/#/testnet` | Inspect testnet evidence or connect a disposable chain 97 wallet.                                 |
+| View                                                                           | What to try                                                                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| [Home](https://headroom-bnb.netlify.app/) · `/`                                | Explore the invoice simulator or use the watch button for the three-minute captioned walkthrough. |
+| [Guided example](https://headroom-bnb.netlify.app/#/demo) · `/#/demo`          | Open Alder’s supplier statement and switch roles. No wallet required.                             |
+| [Testnet workspace](https://headroom-bnb.netlify.app/#/testnet) · `/#/testnet` | Inspect testnet evidence or connect a disposable chain 97 wallet.                                 |
 
 Select **Guide** or any numbered step for an explanation and a way to continue. **Review withdrawal** starts from the funded invoice. Use **Review as buyer** and **View supplier proceeds** to complete the example. **Replay from approval** creates a fresh invoice. The Headroom logo returns home.
 
 ## One minute for judges
 
-1. Start the local preview below and open the [guided example](http://127.0.0.1:48732/#/demo). Alder can withdraw 8,820 today and receive 1,000 more if the buyer pays in full. Financing costs 180. Choose **Desk C** in the top bar. Cedar has no allocation and retains its entire 6,000 deposit.
+1. Open the [guided example](https://headroom-bnb.netlify.app/#/demo). Alder can withdraw 8,820 today and receive 1,000 more if the buyer pays in full. Financing costs 180. Choose **Desk C** in the top bar. Cedar has no allocation and retains its entire 6,000 deposit.
 2. Select **Compare with public record**. Neither the position nor the supplier’s residual appears. Switch to **Buyer**, review a deposit, allocate payment and retry. Switch back to Supplier to reconcile. Use **Review withdrawal** to take free cash.
 3. **Try exact fit** opens a fresh sample with C buying 1,000 for 980. **Try shortfall** opens another with 9,900 deposited against 10,000 and an earlier advance withdrawn. Add 100, allocate, then check the supplier’s remaining 1,000. **Replay from approval** walks through all three deposits and order reviews. The account menu contains mobile navigation.
-4. **Open testnet** clears the sample session. An unconfigured build explicitly says so. A browser with an injected chain 97 wallet can check real encrypted input proofs against the sponsor token even before deployment. This check only simulates calls. See [recorded observations](submission/Evidence.md).
+4. **Open testnet** clears the sample session. Select a row while disconnected to open its verified public activity. To try the permission check, open **How we tested private access**, connect a test wallet on chain 97 and choose **Check my access**. The comparison contract grants access to the buyer only. Other wallets should receive a denial. A read permit needs a wallet signature and no gas. See [recorded observations](submission/Evidence.md).
+
+## Check the deployment without spending test gas
+
+The December 27 run confirmed **107 transactions across three invoices**, using 0.005456332 tBNB. The [receipt report](evidence/readback.json) records independent bytecode and transaction checks. The [private reconciliation](evidence/reconciliation.json) confirms all 15 statements, the 630 permission checks, the short payment, settlement retries and final cash conservation. Go to the [evidence index](submission/Evidence.md) for the three public records and their accelerated UTC deadlines.
+
+Run `pnpm compile`, `pnpm readback`, `pnpm build` and `pnpm browser:live`. The first verification uses an independent BSC endpoint for transaction receipts, sender and method checks, events, fees and runtime bytecode. The browser check compares the app’s linked receipts to separately queried events and encrypted references. No signer is required.
+
+With the original disposable signers only, `pnpm probe:check` repeats the scoped read and denial. `pnpm browser:wallet` uses isolated Chrome profiles and a Playwright wallet limited to the test read permits. It cannot sign transactions. `pnpm reconcile` checks the five balances, all statements, prior credit handles, operator revocations and role-specific permissions. It assumes no intervening transactions against these synthetic accounts.
 
 ## Windows 11 · PowerShell
 
@@ -55,7 +63,7 @@ pnpm record
 pnpm build
 ```
 
-Recording generates the tracked web copy at `public/walkthrough.mp4` and the Git-ignored submission copy at `submission/Headroom.mp4`. Both contain the same silent, captioned 180-second walkthrough with local tests and a testnet simulation. See the [shot list](submission/Video.md) for the live evidence still required.
+Recording generates the tracked web copy at `public/walkthrough.mp4` and the Git-ignored submission copy at `submission/Headroom.mp4`. Both contain the same silent, captioned 180-second walkthrough. Recording requires access to public chain data and a matching browser denial capture. See the [shot list](submission/Video.md).
 
 ## Chain 97 without a broadcast
 
@@ -73,6 +81,8 @@ Identities creates five independent disposable accounts and three persistent hig
 
 ## Funded testnet rehearsal
 
+The included manifest already points at the reference deployment. To reproduce from scratch, start from a separate, clean source copy and run `pnpm program:new` **before creating any identities there**. It backs up the original manifest locally, starts an empty chain 97 journal and creates new test accounts. Keep the original working copy and its test signers intact. Resuming an existing run never requires initializing a new program.
+
 Only fund the five disposable identities with **test tBNB on chain 97**. The buyer deploys the program. If only the buyer is funded, the fixture can send 0.002 tBNB each to the other four from that test balance. Gas prices change. Check balances and estimates before running. Confirm that every signer and unit of test gas is authorized. Never use mainnet. An RPC override is a PowerShell environment variable, not a committed key.
 
 ```powershell
@@ -83,8 +93,10 @@ pnpm run deploy
 pnpm fixture
 pnpm e2e
 pnpm readback
-pnpm verify
+pnpm reconcile
 pnpm build
+pnpm browser:live
+pnpm browser:wallet
 pnpm preview
 ```
 
@@ -97,11 +109,23 @@ pnpm preview
 
 ## Hosting and delivery
 
-No public host is configured. After authorization and a successful live rehearsal, rebuild with the verified manifest. Publish **only dist/** at the root of an HTTPS static host. The supplied _headers file sets cross-origin isolation and permits SDK workers. On hosts without _headers support configure the equivalent headers explicitly. Set the MIME type for JS modules, fonts and WebAssembly. Disable caching for deployment.json. Hash-based navigation does not need rewrite rules. Do not enable analytics. Open a direct public link in a clean disconnected browser, reload, verify all assets and explorer links, then repeat in separate funded browser profiles and capture the live outcome and denied read. Confirm the four links independently before submitting.
+The [public site](https://headroom-bnb.netlify.app/) serves the contents of `dist/` at the root of a Netlify site. It was deployed from the reviewed static build. Pushing a commit to GitHub does not update this deployment. Build with `pnpm build` and publish only `dist/`. The supplied `public/_headers` file enables cross-origin isolation, permits SDK workers and prevents caching the deployment manifest. Hash navigation needs no redirects.
+
+To repeat the signed-out checks in PowerShell after building, run
+
+```powershell
+$env:HEADROOM_SITE_URL = 'https://headroom-bnb.netlify.app'
+pnpm browser:live
+Remove-Item Env:HEADROOM_SITE_URL
+```
+
+This checks the hosted manifest, headers, public records, desktop and mobile layout, and disconnected wallet prompt against independent testnet queries. Without that variable the same command uses a local preview. The separate `pnpm browser:wallet` test always runs against localhost with disposable signers. Never upload signing keys, account files or environment files.
+
+Use `pnpm browser:hosted` to repeat the new-wallet check on the public site. It generates an unfunded test account in memory and signs one read permit scoped to the comparison contract on chain 97. It checks for the permission denial, switches to another unassigned account and confirms that a reload clears the connection. The test provider cannot submit transactions.
 
 ## Verification and permissions
 
-The Windows checks passed 21 Hardhat tests, 6 model and privacy tests and 14 production browser tests, including the landing page, sample calculator, film, navigation and responsive layout. Local tests include 600 seeded books and 15 separate contract comparisons. The local close measured 2,988,647 gas, 3,183,064 HCU and 1,248,000 depth. The chain 97 rehearsal measured 1,489,211 simulated gas for the close. Browser encryption took 19.537 seconds for two inputs on one run. Signing a separate in-memory SDK permit took 981 ms. No live decryption time or mined gas figure is available. These are individual observations. See [evidence and reproduction commands](submission/Evidence.md).
+The Windows checks passed 21 Hardhat tests, six model and privacy tests and 14 production browser tests. The local tests include 600 seeded books and 15 contract comparisons. The local close measured 2,988,647 gas, 3,183,064 HCU and 1,248,000 depth. Chrome encrypted the two live probe inputs in 29.434 seconds. The initial Node read of the result took 15.842 seconds with the permit. See the [browser wallet timings](evidence/browser-wallet.json), [transaction gas](public/deployment.json) and [evidence index](submission/Evidence.md). Timings depend on the device, RPC and relayer.
 
 | Output                                  | Buyer   | Supplier      | Funders         | Public  |
 | --------------------------------------- | ------- | ------------- | --------------- | ------- |

@@ -5,6 +5,77 @@
   font-size: 13px;
   font-weight: 580;
 }
+.live-proof {
+  margin: 24px 0;
+  padding: clamp(20px, 3vw, 36px);
+  background: var(--mint, #e3f0e9);
+}
+.proof-guide,
+.proof-links,
+.proof-check summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.proof-guide {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.proof-guide > div {
+  flex: 1 1 430px;
+}
+@media (min-width: 800px) {
+  .live-proof .primary,
+  .live-proof .outline {
+    width: auto;
+    gap: 24px;
+  }
+}
+.live-proof h2 {
+  margin: 12px 0;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 520;
+  letter-spacing: -0.04em;
+}
+.live-proof h2 em {
+  font: italic 1.24em / 0.95 var(--serif);
+  color: var(--jade);
+}
+.live-proof p {
+  max-width: 74ch;
+  margin: 8px 0;
+  line-height: 1.55;
+  font-size: 15px;
+}
+.proof-check {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 8px;
+}
+.proof-check summary {
+  cursor: pointer;
+  min-height: 48px;
+  font-weight: 580;
+  gap: 10px;
+  list-style: none;
+}
+:where(.proof-check summary) svg:where(:last-child) {
+  margin-left: auto;
+}
+:where(.proof-check[open] summary) svg:where(:last-child) {
+  transform: rotate(180deg);
+}
+.proof-links {
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: 8px 20px;
+}
+.proof-links a {
+  font-weight: 600;
+  text-decoration: underline;
+  color: var(--jade);
+  padding: 12px 0;
+}
 .live-feedback {
   overflow-wrap: anywhere;
   scroll-margin: 15px 0;

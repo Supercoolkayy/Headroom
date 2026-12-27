@@ -1,4 +1,6 @@
 import Evidence from "./Evidence";
+import probeCheck from "../evidence/probe-live.json";
+import { Probe } from "./generated/Probe";
 import "./live.css";
 import { SessionFence } from "./identity";
 import { useCallback, useState, useEffect, useRef } from "react";
@@ -19,7 +21,15 @@ import { bscTestnet } from "viem/chains";
 import { token, rpc, publicReader, explorer, same, cashAbi } from "./chain";
 import { Vault } from "./generated/Vault";
 import { Registry } from "./generated/Registry";
-import { activity, privateRead, terms, references, type Entries, type Terms } from "./bookchain";
+import {
+  activity,
+  receiptHistory,
+  privateRead,
+  terms,
+  references,
+  type Entries,
+  type Terms,
+} from "./bookchain";
 import {
   Frame,
   Heading,
@@ -150,6 +160,7 @@ export default function Live({ path }: { path: string[] }) {
   const target = path[1] && isAddress(path[1]) ? path[1] : undefined;
   const [factory, setFactory] = useState<Address>();
   const [example, setExample] = useState<Address>();
+  const [proof, setProof] = useState(false);
   const [checked, ready] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [connecting, setConnecting] = useState(false);
@@ -157,6 +168,8 @@ export default function Live({ path }: { path: string[] }) {
   const [rows, setRows] = useState<Entry[]>([]);
   const [deal, setDeal] = useState<Terms>();
   const [events, feed] = useState<Entries>([]);
+  const [historyLabel, setHistoryLabel] = useState("");
+  const [historyError, setHistoryError] = useState(false);
   const [handles, refs] = useState<Hex[]>([]);
   const [account, accountSet] = useState<Address>();
   const [wrong, network] = useState(false);
@@ -262,14 +275,45 @@ export default function Live({ path }: { path: string[] }) {
       if (!active) return;
       setBuyer(owner);
       setFactory(address);
+      setProof(
+        same(info.probe, probeCheck.address as Address) &&
+          info.receipts?.some((r: { hash: string }) => r.hash === probeCheck.hash),
+      );
       setExample(isAddress(info.exampleVault) ? info.exampleVault : undefined);
       if (target) {
         const t = await terms(p, address, target);
         if (!active) return;
-        const [items, values] = await Promise.all([activity(p, t), pub ? references(p, target) : []]);
+        const history = async () => {
+          const indexed = await receiptHistory(p, t, info);
+          if (indexed)
+            return {
+              ...indexed,
+              disclosure: "Confirmed test run. Later transactions are outside this record.",
+            };
+          const logs = publicReader("https://bsc-testnet-rpc.publicnode.com");
+          if ((await logs.getChainId()) !== 97) throw Error("Invalid network");
+          const latest = await logs.getBlockNumber();
+          // biome-ignore lint/complexity/useMathMinMax: Math.min cannot operate on bigint block numbers.
+          const height = latest < t.height ? latest : t.height;
+          if (height < t.created) throw Error("Record still indexing");
+          const start = height - t.created > 11999n ? height - 11999n : t.created;
+          return {
+            events: await activity(logs, { ...t, created: start, height }),
+            height,
+            disclosure: start > t.created ? "Recent activity from block " + String(start) + "." : "",
+          };
+        };
+        const [record, values] = await Promise.all([
+          history().catch(() => undefined),
+          pub ? references(p, target) : [],
+        ]);
         if (active) {
           setDeal(t);
-          feed(items);
+          feed(record?.events ?? []);
+          setHistoryError(!record);
+          setHistoryLabel(
+            record ? "Through block " + record.height + " on chain 97. " + record.disclosure : "",
+          );
           refs(values);
         }
       } else if (!create && !pub) {
@@ -283,7 +327,7 @@ export default function Live({ path }: { path: string[] }) {
             other: short(t.people[1]),
             due: date(t.due),
             stage: badgeFor(-1, t.phase),
-            select: () => navigate("/deal/" + a),
+            select: () => navigate(account && !wrong ? "/deal/" + a : publicPath(a)),
           });
         }
         if (active) setRows(list);
@@ -299,7 +343,7 @@ export default function Live({ path }: { path: string[] }) {
     return () => {
       active = false;
     };
-  }, [revision, target, create, pub]);
+  }, [revision, target, create, pub, account, wrong]);
   useEffect(() => {
     if (!account || !target || wrong || pub) return;
     let active = true;
@@ -429,6 +473,33 @@ export default function Live({ path }: { path: string[] }) {
     } finally {
       if (sameAccount()) lock(false);
     }
+  }
+  function checkAccess() {
+    if (!buyer || !proof || !registerView) return;
+    run(async (w, who, current) => {
+      const address = probeCheck.address as Address;
+      const h = await p.readContract({ address, abi: Probe, functionName: "minimum", args: [buyer] });
+      const { browserSession } = await import("./webCrypto");
+      if (!current()) return;
+      const s = browserSession(w);
+      try {
+        say("Sign a read permit for the comparison contract in your wallet. No funds move.");
+        await s.sdk.permits.grantPermit([address]);
+        if (!current()) return;
+        let outcome: string;
+        try {
+          const [value] = await s.decrypt(address, [h]);
+          if (!same(who, buyer) || value !== 4n) throw Error("Unexpected comparison result");
+          outcome = "Access confirmed. The buyer decrypted the expected comparison result.";
+        } catch (error) {
+          if (same(who, buyer) || (error as { code?: string })?.code !== "NOT_ENTITLED") throw error;
+          outcome = "Access denied as expected. This wallet cannot read the buyer’s comparison result.";
+        }
+        if (await sameWallet(w, who, current)) say(outcome);
+      } finally {
+        s.sdk.dispose();
+      }
+    });
   }
   function read() {
     if (fig) {
@@ -948,10 +1019,21 @@ export default function Live({ path }: { path: string[] }) {
                   <h2>Confirmed activity</h2>
                   <small>Read only</small>
                 </div>
-                <p className="muted">
-                  Through block {String(deal.height)} on chain 97. Follow any event to view its transaction.
-                </p>
-                {items.length ? <Timeline items={items} /> : <p>No invoice events recorded yet.</p>}
+                {historyError ? (
+                  <p role="alert">
+                    The event history is temporarily unavailable. Refresh the record or check the vault on
+                    BscScan.
+                  </p>
+                ) : (
+                  <>
+                    <p className="muted">{historyLabel} Follow any event to view its transaction.</p>
+                    {items.length ? (
+                      <Timeline items={items} />
+                    ) : (
+                      <p>No invoice events in this block range.</p>
+                    )}
+                  </>
+                )}
                 <p>
                   A repayment event shows that someone submitted a payment. Only a private statement can
                   confirm a credit.
@@ -1014,8 +1096,8 @@ export default function Live({ path }: { path: string[] }) {
                     ? items
                     : [
                         {
-                          title: "Awaiting invoice activity",
-                          date: "Through block " + String(deal.height),
+                          title: historyError ? "Activity unavailable" : "No events in this range",
+                          date: historyError ? "Refresh the record" : historyLabel,
                           waiting: true,
                         },
                       ]
@@ -1033,10 +1115,52 @@ export default function Live({ path }: { path: string[] }) {
       ) : registerView ? (
         <>
           <Register entries={rows} create={payer ? () => navigate("/new") : undefined} />
-          {!payer && (
-            <p className="muted">
-              Select a payable to view its public terms. Only the registered buyer can create a payable.
-            </p>
+          {example && (
+            <section className="paper live-proof">
+              <div className="proof-guide">
+                <div>
+                  <span className="live-heading">BNB Smart Chain · Test assets</span>
+                  <h2>
+                    Follow the <em>invoice.</em>
+                  </h2>
+                  <p>
+                    Trace each request, batch and repayment in the public record. Amounts stay encrypted.
+                    Connect a participating wallet to read its statement.
+                  </p>
+                </div>
+                <a className="primary" href={root + publicPath(example)}>
+                  View first public record <Icon />
+                </a>
+              </div>
+              {proof && (
+                <details className="proof-check">
+                  <summary>
+                    <Icon name="lock" /> How we tested private access <Icon name="down" />
+                  </summary>
+                  <p>
+                    Chrome encrypted two inputs for our test contract. The buyer signed a read permit and
+                    recovered the correct result. With its own permit, the second wallet was denied access to
+                    the same result.
+                  </p>
+                  <div className="proof-links">
+                    <a href={explorer + "/tx/" + probeCheck.hash} target="_blank" rel="noreferrer">
+                      View comparison on BscScan ↗
+                    </a>
+                  </div>
+                  <p>
+                    Try it with your own test wallet. Only the buyer can read this result. The check asks for
+                    a one-day read permit for the comparison contract. It costs no gas.
+                  </p>
+                  {account && !wrong ? (
+                    <button type="button" className="outline" disabled={blocks} onClick={checkAccess}>
+                      {busy ? "Checking access…" : "Check my access"} <Icon />
+                    </button>
+                  ) : (
+                    walletAction
+                  )}
+                </details>
+              )}
+            </section>
           )}
           {lookupForm}
         </>

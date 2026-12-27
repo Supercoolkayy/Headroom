@@ -2,6 +2,8 @@
   "files": {
     "includes": [
       "**",
+      "!!.secrets",
+      "!!.private",
       "!!**/node_modules",
       "!!artifacts",
       "!!cache",

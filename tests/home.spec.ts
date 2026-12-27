@@ -2,6 +2,13 @@ import { test, expect } from "@playwright/test";
 import { preview, type PreviewServer } from "vite";
 
 let server: PreviewServer;
+// Offline suite explicitly covers a fresh checkout before deployment.
+// scripts/live-browser.ts exercises the production manifest without routing.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/deployment.json", (route) =>
+    route.fulfill({ json: { chainId: 97, factory: null, exampleVault: null, probe: null, receipts: [] } }),
+  );
+});
 test.beforeAll(async () => {
   server = await preview({ preview: { port: 48734 } });
 });
@@ -67,11 +74,16 @@ test("the local film opens on demand, plays where H.264 is supported and closes 
   if (await film.evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.640028"'))) {
     await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.duration)).toBe(180);
     await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
-    await film.evaluate((v: HTMLVideoElement) => {
-      v.currentTime = 104;
-    });
-    await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThanOrEqual(2);
-    await expect(page.locator(".film-caption")).toContainText("45 calls");
+    for (const [time, caption] of [
+      [97, "was denied"],
+      [104, "confirmed transaction on BscScan"],
+    ] as const) {
+      await film.evaluate((v: HTMLVideoElement, t) => {
+        v.currentTime = t;
+      }, time);
+      await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThanOrEqual(2);
+      await expect(page.locator(".film-caption")).toContainText(caption);
+    }
   }
   const track = await page.request.get("/walkthrough.vtt");
   expect((await track.text()).match(/-->/g)).toHaveLength(22);

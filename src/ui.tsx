@@ -383,7 +383,11 @@ export function Register({
       <Heading
         id={sample ? "Sample register" : "Testnet register"}
         title="Your receivables"
-        meta="Open an invoice to see what’s next."
+        meta={
+          sample
+            ? "Open an invoice to see what’s next."
+            : "Select an invoice to review activity. Only the registered buyer can create a payable."
+        }
       />
       <section className="paper register-paper">
         <div className="between register">

@@ -1,11 +1,11 @@
-# Headroom · 23 December 2026 UTC
+# Headroom · 27 December 2026 UTC
 
-- Implemented the registry, isolated vault, browser app, synthetic model and deployment tooling.
-- The homepage at `/` explains invoice financing with a local simulator and optional walkthrough. Open `/#/demo` for the wallet-free supplier example or `/#/testnet` for the separate chain 97 workspace. Select the header logo to return home.
-- The Windows suite passed 21 contract, 6 model and privacy, and 14 production browser tests. These include 15 allocation comparisons and 600 seeded model scenarios. Chrome covered role changes, replay, exact fit, top-up, retries, keyboard, zoom and responsive views.
-- Chain 97 reads, wrapper simulations and real SDK browser proof checks succeeded. No deployed Headroom instance. Test wallets lacked tBNB. Public links, signed live decryption and submission remain pending.
-- A fresh disposable wallet signed a token read permit. SDK scope and session isolation checks passed. Live decryption remains unmeasured.
-- Captured and checked 22 captioned screens at 1920 × 1080 for the local three-minute video. It shows the guided example and test evidence. Replace the simulation and local denial shots before submitting.
-- Run `pnpm dev` to open the homepage. To refresh both video copies, run `pnpm build`, `pnpm record`, then `pnpm build` again. For deployment, run `pnpm preflight` to check gas and token compatibility, then follow README.md. Never replace a missing live receipt with sample output.
+**BSC testnet run complete.** The registry, comparison probe and three vaults are live on chain 97. The second RPC verified all 107 successful receipts and runtime bytecode. Gas used was 54,563,320, costing 0.005456332 tBNB. All 15 statements, five final wallet balances, 16 historical credits, 630 permission checks and 15 operator checks matched. See [the evidence index](submission/Evidence.md).
 
-The read-only full rehearsal also passed 45 calls across 13 temporary blocks, including shortfall, top-up, settlement retry and withdrawal calls. See evidence/rehearsal.json.
+The 21 Hardhat tests, six model and privacy tests and 14 offline browser tests passed. Independent browser checks compared the three public timelines on desktop and mobile. Isolated Chrome profiles signed read permits through a test provider, verified the expected results and demonstrated access denial. The three-minute video includes that denial and the public transaction links.
+
+Next command for a local preview is `pnpm preview` after `pnpm build`. Use `pnpm readback` to repeat receipt verification with compiled artifacts. No further deployment or funding is needed. Keep the original disposable signers local.
+
+The [public workspace](https://headroom-bnb.netlify.app/#/testnet) and [three-minute pitch](https://headroom-bnb.netlify.app/walkthrough.mp4) are available without signing in. The hosted browser checks passed at 1440 and 390 px, including the manifest, isolation headers, 56 timeline events across three vaults and 105 encrypted references. The [source repository](https://github.com/Supercoolkayy/Headroom) and the hosted build are maintained separately.
+
+An X thread or article and the final HackQuest submission are still pending. Check the hosted app with a wallet extension before submission. Explorer source publication is separate and needs authorization and an API key. See [the release checklist](submission/Checklist.md).

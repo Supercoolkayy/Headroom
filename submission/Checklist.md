@@ -4,25 +4,26 @@ Deadline confirmed against [HackQuest](https://www.hackquest.io/hackathons/BNB-P
 
 ## Four public links
 
-- [ ] Public repository URL. Local source is available. Publication is pending authorization.
-- [ ] Hosted working application. Static build only. Require verified chain 97 registry, evidence links, functioning wallet and permitted reads before marking complete.
-- [ ] Published X thread or article. Draft only.
-- [ ] Public three-minute pitch URL. Local guided cut only. Replace live proof shots and obtain publication approval.
+- [ ] [Public codebase](https://github.com/Supercoolkayy/Headroom). Verify the release commit on the public main branch.
+- [x] [Hosted app](https://headroom-bnb.netlify.app/) and [testnet workspace](https://headroom-bnb.netlify.app/#/testnet). Signed-out desktop and mobile browser checks passed.
+- [ ] Published X thread or article. See the [draft](Thread.md).
+- [x] [Public three-minute video](https://headroom-bnb.netlify.app/walkthrough.mp4). The served MP4 matches the [checked-in video](../public/walkthrough.mp4).
 
 ## Five criteria
 
-| Sponsor criterion      | Specific check                                                                                             | Status                                   |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Use case               | Switch between Alder’s retained 1,000, Cedar’s zero fill and the exact-fit control                         | Guided                                   |
-| Confidentiality design | Run the pairwise historical handle test in test/Vault.ts, then compare public activity                     | Local denial tested. Live denial pending |
-| Functionality          | Follow pnpm e2e with pnpm readback and open each confirmed BscScan link                                    | Incomplete without gas                   |
-| User experience        | Run the production browser test for approval through repayment and the 360 px comparison                   | Local                                    |
-| Mainnet readiness      | Inspect the reentrant and partial transfer test, arithmetic limits, cancellation and measured batch budget | Prototype only. No audit                 |
+| Criterion              | What to inspect                                                                                                                                                                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use case               | Switch between Alder’s residual and Cedar’s unused funding, then try the exact-fit order.                                                                                                                                                                                                                                             |
+| Confidentiality design | Review the [signed browser check](../evidence/browser-wallet.json) and [denial](../evidence/browser-denial.png). Run the pairwise historical permission test in `test/Vault.ts`.                                                                                                                                                      |
+| Functionality          | Compare the [reference](https://testnet.bscscan.com/address/0x9B3aa8a3324860F97334844c5278C0426A3f6347), [exact fit](https://testnet.bscscan.com/address/0x518D74B742a9850C60dE7a0335422a91E1834525) and [short payment](https://testnet.bscscan.com/address/0x5f0284f03daAa5204C400A9c55Ab2BadEE7241c1) vaults with `pnpm readback`. |
+| User experience        | Open the first record without connecting. Compare the authorized statements and the 360 px layout under `pnpm browser:wallet` with the original disposable accounts.                                                                                                                                                                  |
+| Mainnet readiness      | Inspect the [operating assumptions](../docs/architecture.md), reentrancy and partial transfer tests, deadlines, arithmetic bounds and HCU results. The prototype has no audit or credit guarantees.                                                                                                                                   |
 
 ## Final gate
 
-- [ ] Verify contract sources and manifest addresses on chain 97.
-- [ ] Check hosted assets and direct public links in a fresh browser with no wallet.
-- [ ] Check signed decryption and a second unauthorized wallet, including expiry and switching.
-- [ ] Record final chain-backed evidence and test all links signed out.
-- [ ] Obtain approval before publication or submission. No submission has been made.
+- [x] Verify the authorized read and another wallet’s denial on BSC testnet.
+- [x] Record a three-minute video and inspect the captured live evidence.
+- [x] Check hosted access with a fresh, unassigned test wallet. Account change, mobile layout and refresh passed with an injected test provider.
+- [ ] Publish contract source on the explorer if authorized. Independent bytecode checks do not publish source.
+- [ ] Test the hosted app with a wallet extension and confirm permit expiry. Check all four public links while signed out.
+- [ ] Publish the approved X thread or article and submit the four links on HackQuest after final approval.

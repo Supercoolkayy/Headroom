@@ -45,15 +45,8 @@ export default function Evidence() {
         <Row name="Contract tests passed" value={String(checks.contracts)} />
         <Row name="Model and privacy tests passed" value={String(checks.model)} />
         <Row name="Browser tests passed" value={String(checks.browser)} />
-        <p className="muted">
-          Run pnpm test, pnpm model and pnpm browser to repeat these checks. Signed testnet decryption remains
-          unverified.
-        </p>
+        <p className="muted">Run pnpm test, pnpm model and pnpm browser to repeat these local checks.</p>
       </details>
-      <p className="muted">
-        These checks use a simulation and local tests. Live deployment and signed testnet decryption are still
-        pending.
-      </p>
     </section>
   );
 }

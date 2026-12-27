@@ -68,7 +68,7 @@ function Walkthrough({ close }: { close: () => void }) {
       </video>
       <p className="film-caption">{line}</p>
       <div className="film-end">
-        <small>Guided example · Sample data · Captions included</small>
+        <small>Guided example · Testnet checks · Captions included</small>
         <a href="#/demo">
           Try it yourself <Icon />
         </a>
