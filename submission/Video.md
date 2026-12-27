@@ -2,7 +2,7 @@
 
 The homepage watch button plays a silent, captioned 180-second walkthrough. It begins on the supplier statement at `/#/demo`, with the sample label visible. At 1:36 it shows the [captured denial](../evidence/browser-denial.png) from a real signed browser check. At 1:43 it opens [the first vault’s public activity](https://headroom-bnb.netlify.app/#/testnet/public/0x9B3aa8a3324860F97334844c5278C0426A3f6347) before returning to the sample. No wallet connection is required to watch.
 
-Before submitting, replace those two evidence shots with a signed denial and the matching explorer record once a funded deployment exists. Keep wallet prompts, private browser history and unrelated accounts out of the recording.
+[Watch the published pitch](https://headroom-bnb.netlify.app/walkthrough.mp4) or [check the vault transactions on BscScan](https://testnet.bscscan.com/address/0x9B3aa8a3324860F97334844c5278C0426A3f6347). The public record shows transaction activity. The [signed browser test](../evidence/browser-wallet.json) documents which wallets could read private results.
 
 | Clock     | Screen action                                                                                                        | Narration                                                                                                                                                                    |
 | --------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -24,4 +24,4 @@ pnpm record
 pnpm build
 ```
 
-The first build supplies the current screens. The recorder uses local Chrome on Windows to capture 22 stills at 1920 × 1080 and assemble them with burned-in captions. It refreshes [the caption timings](Captions.md), the tracked [web copy](../public/walkthrough.mp4) and the Git-ignored [submission copy](Headroom.mp4). The final build includes the updated web copy in `dist/`. Open the homepage and play the result before sharing it.
+The first build supplies the current screens. The recorder uses local Chrome on Windows to capture 22 stills at 1920 × 1080 and assemble them with burned-in captions. It refreshes [the caption timings](Captions.md), the tracked [web copy](../public/walkthrough.mp4) and a local copy at `submission/Headroom.mp4`. The final build includes the updated web copy in `dist/`. Open the homepage and play the result before sharing it.

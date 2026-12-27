@@ -22,6 +22,8 @@ The testnet checks require dependencies, compiled artifacts, `pnpm identities`, 
 
 ## Funded chain 97 demonstration
 
+The [public Linux workflow](https://github.com/Supercoolkayy/Headroom/actions/runs/52126867219) installed the frozen lockfile, compiled the contracts and built the frontend from a clean checkout. Six model and privacy tests, 21 contract tests and 14 browser tests passed. This workflow runs without a funded wallet. The live testnet checks below were separate runs.
+
 Clean reproduction passed on Windows using the source archive, frozen lockfile and the compiler groups in [compatibility notes](../docs/compatibility.md). The second readback verified the entire runtime, including compiler metadata. BscScan source publication remains separate and has not been performed.
 
 The [signed reconciliation](../evidence/reconciliation.json) checked 15 private statements, five wallet balances, 630 persistent permissions and 15 operator checks across three vaults. It compared 16 historical credits against the final statements using the corresponding test wallet. No recipient was credited at the short-payment block. After full payment, a second settlement left credits unchanged in all three cases. Every role’s vault cash was zero and the test inventory was conserved. These are signed read results checked by the test runner, not facts that a public observer can deduce from receipts.
