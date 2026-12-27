@@ -6,7 +6,7 @@ Deadline confirmed against [HackQuest](https://www.hackquest.io/hackathons/BNB-P
 
 - [x] [Public codebase](https://github.com/Supercoolkayy/Headroom). A signed-out clone verified the [published release](https://github.com/Supercoolkayy/Headroom/commit/f8b53341d4235a51cd8af816081d46e2eb534659), all five original commits and 147 tracked files.
 - [x] [Hosted app](https://headroom-bnb.netlify.app/) and [testnet workspace](https://headroom-bnb.netlify.app/#/testnet). Signed-out desktop and mobile browser checks passed.
-- [ ] Published X thread or article. See the [draft](Thread.md).
+- [x] [Published X thread](https://x.com/supercoolkay4/status/2137235985784345086). All [six posts](Thread.md) were visible signed out. The final post links to the guided demo, pitch video and repository.
 - [x] [Public three-minute video](https://headroom-bnb.netlify.app/walkthrough.mp4). The served MP4 matches the [checked-in video](../public/walkthrough.mp4).
 
 ## Five criteria
@@ -25,5 +25,6 @@ Deadline confirmed against [HackQuest](https://www.hackquest.io/hackathons/BNB-P
 - [x] Record a three-minute video and inspect the captured live evidence.
 - [x] Check hosted access with a fresh, unassigned test wallet. Account change, mobile layout and refresh passed with an injected test provider.
 - [ ] Publish contract source on the explorer if authorized. Independent bytecode checks do not publish source.
-- [ ] Test the hosted app with a wallet extension and confirm permit expiry. Check all four public links while signed out.
-- [ ] Publish the approved X thread or article and submit the four links on HackQuest after final approval.
+- [x] Check all four public links while signed out.
+- [ ] Test the hosted app with a wallet extension and confirm permit expiry.
+- [ ] Submit the four links on HackQuest after final approval.

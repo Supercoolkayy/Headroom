@@ -8,4 +8,4 @@ Next command for a local preview is `pnpm preview` after `pnpm build`. Use `pnpm
 
 The [public workspace](https://headroom-bnb.netlify.app/#/testnet) and [three-minute pitch](https://headroom-bnb.netlify.app/walkthrough.mp4) are available without signing in. The hosted browser checks passed at 1440 and 390 px, including the manifest, isolation headers, 56 timeline events across three vaults and 105 encrypted references. The [source repository](https://github.com/Supercoolkayy/Headroom) and the hosted build are maintained separately.
 
-An X thread or article and the final HackQuest submission are still pending. Check the hosted app with a wallet extension before submission. Explorer source publication is separate and needs authorization and an API key. See [the release checklist](submission/Checklist.md).
+All four links are public, including the [six-post X thread](https://x.com/supercoolkay4/status/2137235985784345086). The final HackQuest submission is pending. Check the hosted app with a wallet extension before submission. Explorer source publication is separate and needs authorization and an API key. See [the release checklist](submission/Checklist.md).
