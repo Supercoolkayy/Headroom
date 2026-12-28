@@ -1,4 +1,5 @@
 import Evidence from "./Evidence";
+import Comparison from "./Comparison";
 import probeCheck from "../evidence/probe-live.json";
 import { Probe } from "./generated/Probe";
 import "./live.css";
@@ -49,6 +50,7 @@ const p = publicReader(import.meta.env.VITE_BSC_RPC_URL || rpc);
 type Provider = EIP1193Provider;
 const injected = () => (window as Window & { ethereum?: Provider }).ethereum;
 const root = "#/testnet";
+const publishedRuns = ["Capacity test", "Exact fit", "Short payment"];
 const navigate = (suffix = "") => {
   location.hash = root + suffix;
 };
@@ -156,11 +158,15 @@ function Resources() {
 }
 export default function Live({ path }: { path: string[] }) {
   const pub = path[0] === "public",
-    create = path[0] === "new";
+    create = path[0] === "new",
+    compare = path[0] === "compare";
   const target = path[1] && isAddress(path[1]) ? path[1] : undefined;
   const [factory, setFactory] = useState<Address>();
   const [example, setExample] = useState<Address>();
   const [proof, setProof] = useState(false);
+  const [runIndex, setRunIndex] = useState(-1);
+  const [trialKey, resetTrial] = useState(0);
+  const [confirmedProbe, setConfirmedProbe] = useState<{ hash: Hex; from: Address }>();
   const [checked, ready] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [connecting, setConnecting] = useState(false);
@@ -192,6 +198,7 @@ export default function Live({ path }: { path: string[] }) {
   const role = deal?.people.findIndex((a) => same(a, account)) ?? -1;
   const hide = useCallback(() => {
     fence.current.hide();
+    resetTrial((k) => k + 1);
     show(undefined);
     ask(undefined);
     edit(["", "", "", "", "", "60", "120"]);
@@ -201,6 +208,7 @@ export default function Live({ path }: { path: string[] }) {
     fence.current.reset();
     hide();
     accountSet(undefined);
+    setConfirmedProbe(undefined);
     operator(false);
     network(false);
     setConnecting(false);
@@ -259,6 +267,7 @@ export default function Live({ path }: { path: string[] }) {
       if (info.chainId !== 97 || (info.factory !== null && !isAddress(info.factory)))
         throw Error("Invalid network");
       if (!info.factory) {
+        setProof(false);
         setFactory(undefined);
         setBuyer(undefined);
         setExample(undefined);
@@ -275,12 +284,17 @@ export default function Live({ path }: { path: string[] }) {
       if (!active) return;
       setBuyer(owner);
       setFactory(address);
-      setProof(
+      const published =
         same(info.probe, probeCheck.address as Address) &&
-          info.receipts?.some((r: { hash: string }) => r.hash === probeCheck.hash),
-      );
+        info.receipts?.some(
+          (r: { hash: string; label: string }) => r.hash === probeCheck.hash && r.label === "compare",
+        );
+      setProof(!!published);
+      const runFor = (a: Address) =>
+        published && Array.isArray(info.vaults) ? info.vaults.findIndex((v: Address) => same(v, a)) : -1;
       setExample(isAddress(info.exampleVault) ? info.exampleVault : undefined);
       if (target) {
+        setRunIndex(runFor(target));
         const t = await terms(p, address, target);
         if (!active) return;
         const history = async () => {
@@ -316,7 +330,7 @@ export default function Live({ path }: { path: string[] }) {
           );
           refs(values);
         }
-      } else if (!create && !pub) {
+      } else if (!create && !pub && !compare) {
         const count = Number(await reg.read.count());
         const list: Entry[] = [];
         for (let i = count - 1; i >= 0 && active; i--) {
@@ -324,7 +338,9 @@ export default function Live({ path }: { path: string[] }) {
           const t = await terms(p, address, a);
           list.push({
             id: a,
-            other: short(t.people[1]),
+            other: published
+              ? (publishedRuns[runFor(a)] ?? "Other test") + "\n" + short(t.people[1])
+              : short(t.people[1]),
             due: date(t.due),
             stage: badgeFor(-1, t.phase),
             select: () => navigate(account && !wrong ? "/deal/" + a : publicPath(a)),
@@ -343,7 +359,7 @@ export default function Live({ path }: { path: string[] }) {
     return () => {
       active = false;
     };
-  }, [revision, target, create, pub, account, wrong]);
+  }, [revision, target, create, pub, compare, account, wrong]);
   useEffect(() => {
     if (!account || !target || wrong || pub) return;
     let active = true;
@@ -379,12 +395,15 @@ export default function Live({ path }: { path: string[] }) {
         mark(undefined);
         hide();
         if (r.status === "success") {
-          say("Confirmed. Read your private amounts to check the result.");
+          if (same(r.to ?? undefined, probeCheck.address as Address)) {
+            setConfirmedProbe({ hash: r.transactionHash, from: r.from });
+            say("Comparison confirmed. Choose Read my minimum in Try encryption with the same test wallet.");
+          } else say("Confirmed. Read your private amounts to check the result.");
           const created = parseEventLogs({ abi: Registry, eventName: "Created", logs: r.logs })[0];
           if (created) navigate("/deal/" + created.args.vault);
         } else {
           say("");
-          fail("Transaction reverted. The vault left the terms and balances unchanged.");
+          fail("Transaction reverted. The contract did not apply your changes. Test gas may still be spent.");
         }
         refresh((n) => n + 1);
       })
@@ -528,6 +547,10 @@ export default function Live({ path }: { path: string[] }) {
     });
   }
   const blocks = busy || !!pending;
+  function remember(hash: Hex) {
+    mark(hash);
+    localStorage.setItem("headroom.pending", hash);
+  }
   function commit() {
     const r = review;
     if (!r || pending || !factory) return;
@@ -619,12 +642,11 @@ export default function Live({ path }: { path: string[] }) {
         data,
         gas: (gas * 12n) / 10n,
       });
-      localStorage.setItem("headroom.pending", hash);
       if (current()) {
         hide();
         say("Waiting for network");
       }
-      mark(hash);
+      remember(hash);
     });
   }
   const goPublic = factory && !loadError ? (target ?? example) : undefined;
@@ -947,7 +969,14 @@ export default function Live({ path }: { path: string[] }) {
   return (
     <Frame
       strip={strip}
-      menu={<a href="#/demo">Guided example</a>}
+      menu={
+        <>
+          <a href="#/demo">Guided example</a>
+          <a href="#/judges">Judge walkthrough</a>
+          <a href="#/privacy-lab">Privacy Lab</a>
+          {proof && !compare && <a href="#/testnet/compare">Try encryption</a>}
+        </>
+      }
       register={goRegister}
       profile={profile}
       isPublic={pub}
@@ -994,6 +1023,44 @@ export default function Live({ path }: { path: string[] }) {
           <Heading title={pageTitle} id="CHAIN 97" meta="BNB Smart Chain · Test assets only" />
           {unavailable}
         </>
+      ) : compare ? (
+        <>
+          <Heading
+            id="BSC testnet · 97"
+            title="Try private computation"
+            meta="Check an invoice permission for free or compare two numbers with test gas."
+            register={goRegister}
+          />
+          {proof && example && buyer ? (
+            <Comparison
+              key={trialKey}
+              client={p}
+              buyer={buyer}
+              invoice={example}
+              registry={factory}
+              account={!wrong ? account : undefined}
+              walletAction={walletAction}
+              connect={connect}
+              connecting={connecting}
+              wrong={wrong}
+              locked={blocks}
+              run={run}
+              sameWallet={sameWallet}
+              say={say}
+              fail={fail}
+              remember={remember}
+              receipt={same(confirmedProbe?.from, account) ? confirmedProbe?.hash : undefined}
+            />
+          ) : (
+            <section className="paper live-empty">
+              <h2>Comparison unavailable</h2>
+              <p>This deployment doesn’t include the reference comparison contract.</p>
+              <a href="#/testnet">
+                Open the register <Icon />
+              </a>
+            </section>
+          )}
+        </>
       ) : deal ? (
         <>
           <Heading
@@ -1010,7 +1077,11 @@ export default function Live({ path }: { path: string[] }) {
             badge={pub ? undefined : badgeFor(role, deal.phase, fig, deal.submitted[role])}
             register={goRegister}
             record={pub ? undefined : record}
-            meta={<>Payment due {date(deal.due)}</>}
+            meta={
+              <>
+                {publishedRuns[runIndex] && publishedRuns[runIndex] + " · "}Payment due {date(deal.due)}
+              </>
+            }
           />
           {pub ? (
             <div className="live-layout">
@@ -1054,6 +1125,15 @@ export default function Live({ path }: { path: string[] }) {
                   <div className="source-links">
                     <a href="/contracts/Vault.sol">Vault source</a>
                     <a href="/contracts/Vault.json">ABI</a>
+                    {publishedRuns[runIndex] && (
+                      <a
+                        href={"https://repo.sourcify.dev/97/" + deal.address}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Verify on Sourcify ↗
+                      </a>
+                    )}
                   </div>
                 </details>
               </section>
@@ -1071,6 +1151,19 @@ export default function Live({ path }: { path: string[] }) {
                   </button>
                   <small>Only participating wallets can read amounts.</small>
                 </aside>
+                {publishedRuns[runIndex] && (
+                  <section className="paper live-access-links">
+                    <h3>Who can read this?</h3>
+                    <a href={"#/privacy-lab/" + runIndex}>
+                      Verify permissions <Icon />
+                    </a>
+                    {runIndex === 0 && (
+                      <a href="#/testnet/compare">
+                        Test a wallet’s access <Icon />
+                      </a>
+                    )}
+                  </section>
+                )}
                 {details}
               </div>
             </div>
@@ -1114,6 +1207,19 @@ export default function Live({ path }: { path: string[] }) {
         </>
       ) : registerView ? (
         <>
+          <div className="live-shortcuts">
+            <a href="#/judges">
+              <Icon name="book" /> Judge walkthrough
+            </a>
+            <a href="#/privacy-lab">
+              <Icon name="lock" /> Privacy Lab
+            </a>
+            {proof && (
+              <a href="#/testnet/compare">
+                Try encryption <Icon />
+              </a>
+            )}
+          </div>
           <Register entries={rows} create={payer ? () => navigate("/new") : undefined} />
           {example && (
             <section className="paper live-proof">

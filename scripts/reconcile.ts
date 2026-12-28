@@ -31,11 +31,27 @@ async function verify() {
       return v;
     }),
   );
+  // A later invoice can legitimately change the same five wallets. Select handles
+  // from the canonical end of this fixture, and fail if archive state is unavailable.
+  stage = "archive";
+  const archive = publicReader(process.env.ARCHIVE_RPC_URL || "https://bsc-testnet-rpc.publicnode.com");
+  assert((await archive.getChainId()) === 97);
+  const at = async (label: string) => {
+    const row = info.receipts.find((r: { label: string }) => r.label === label);
+    assert(row);
+    const blockNumber = BigInt(row.block);
+    assert((await archive.getBlock({ blockNumber })).hash === row.blockHash);
+    return blockNumber;
+  };
+  const finalBlock = await at(`case-${cases.length - 1}-finished`);
+  const settles = await Promise.all(cases.map((_, i) => at("case-" + i + "-settle")));
+  const short = await at("case-2-short");
+  assert(short < settles[2] && settles.every((b) => b <= finalBlock));
   let aclChecks = 0;
   let operatorChecks = 0;
   for (const t of cases) {
     stage = "permissions";
-    const meta = { address: t.address, abi: Vault };
+    const meta = { address: t.address, abi: Vault, blockNumber: finalBlock };
     const entitlements = new Map<Hex, number[]>();
     const put = (h: Hex, ids: number[]) => {
       if (h === zeroHash) return;
@@ -43,19 +59,20 @@ async function verify() {
       if (previous) assert.deepEqual(previous, ids);
       entitlements.set(h, ids);
     };
-    put(await p.readContract({ ...meta, functionName: "buyerFace" }), [0]);
-    put(await p.readContract({ ...meta, functionName: "supplierFace" }), [1]);
-    put(await p.readContract({ ...meta, functionName: "advance" }), [1]);
-    put(await p.readContract({ ...meta, functionName: "payment" }), [0, 1]);
+    put(await archive.readContract({ ...meta, functionName: "buyerFace" }), [0]);
+    put(await archive.readContract({ ...meta, functionName: "supplierFace" }), [1]);
+    put(await archive.readContract({ ...meta, functionName: "advance" }), [1]);
+    put(await archive.readContract({ ...meta, functionName: "payment" }), [0, 1]);
     for (const [i, owner] of addresses.entries()) {
-      for (const h of await p.readContract({ ...meta, functionName: "statements", args: [owner] }))
+      for (const h of await archive.readContract({ ...meta, functionName: "statements", args: [owner] }))
         put(h, [i]);
       assert(
-        !(await p.readContract({
+        !(await archive.readContract({
           address: token,
           abi: cashAbi,
           functionName: "isOperator",
           args: [owner, t.address],
+          blockNumber: finalBlock,
         })),
       );
       operatorChecks++;
@@ -69,8 +86,9 @@ async function verify() {
     );
     for (let start = 0; start < permissions.length; start += 20) {
       const group = permissions.slice(start, start + 20);
-      const result = await p.multicall({
+      const result = await archive.multicall({
         allowFailure: false,
+        blockNumber: finalBlock,
         contracts: group.map(({ handle, wallet }) => ({
           address: protocol.aclContractAddress,
           abi: aclAbi,
@@ -86,35 +104,25 @@ async function verify() {
   const finalBalances = [20000n, 79440n, 50360n, 50180n, 50020n];
   let custody = 0n;
   let statements = 0;
-  const archive = publicReader(process.env.ARCHIVE_RPC_URL || "https://bsc-testnet-rpc.publicnode.com");
-  assert((await archive.getChainId()) === 97);
-  const at = async (label: string) => {
-    const row = info.receipts.find((r: { label: string }) => r.label === label);
-    assert(row);
-    const blockNumber = BigInt(row.block);
-    assert((await archive.getBlock({ blockNumber })).hash === row.blockHash);
-    return blockNumber;
-  };
-  const settles = await Promise.all(cases.map((_, i) => at("case-" + i + "-settle")));
-  const short = await at("case-2-short");
   let historicalCredits = 0;
   for (const [i, account] of roles.entries()) {
     stage = "wallet " + i;
     const wallet = createWalletClient({ account, chain: bscTestnet, transport: http(url) });
     const ctx = session(p, wallet, node({ timeout: 180000 }));
     try {
-      const handle = await p.readContract({
+      const handle = await archive.readContract({
         address: token,
         abi: cashAbi,
         functionName: "confidentialBalanceOf",
         args: [account.address],
+        blockNumber: finalBlock,
       });
       const [balance] = await ctx.decrypt(token, [handle]);
       assert(balance === finalBalances[i] * unit);
       custody += balance;
       for (const [n, t] of cases.entries()) {
         stage = "case " + n + " role " + i;
-        const s = await privateRead(p, t, i, ctx);
+        const s = await privateRead(archive, t, i, ctx, finalBlock);
         const exact = n === 1;
         const claims = [0n, exact ? 0n : 1000n, 6000n, 3000n, exact ? 1000n : 0n];
         const withdrawn = [0n, exact ? 9800n : 9820n, 6120n, 6060n, exact ? 6020n : 6000n];
@@ -155,9 +163,11 @@ async function verify() {
     }
   }
   assert(custody === 250000n * unit && statements === 15 && historicalCredits === 16);
+  assert(aclChecks === 630 && operatorChecks === 15);
   const report = {
     chainId: 97,
     utc: clock(),
+    finalBlock: finalBlock.toString(),
     factory: info.factory,
     vaults: info.vaults,
     statements,

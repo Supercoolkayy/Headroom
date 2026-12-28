@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import { Scenarios, StepGuide, Journey } from "./Journey";
 import { Book, example, U } from "./model";
+import { shortPayment } from "./tour";
 import { Statement, badgeFor, type Figures } from "./Statement";
 import {
   Frame,
@@ -30,10 +31,16 @@ const phaseOf = (b: Book) => ({ proposed: 1, open: 2, closed: 3, cancelled: 4 })
 type Sample = { id: string; book: Book };
 const start = () => [{ id: "HR-1048", book: example() }];
 const due = "07 Jan 2027";
-export default function Guided() {
-  const [list, setList] = useState<Sample[]>(start);
+export default function Guided({ scene }: { scene?: string }) {
+  const [list, setList] = useState<Sample[]>(() =>
+    scene === "fit"
+      ? [{ id: "HR-1049", book: example(10n) }]
+      : scene === "short"
+        ? [{ id: "HR-1050", book: shortPayment() }]
+        : start(),
+  );
   const [pos, setPos] = useState(0);
-  const [role, setRole] = useState(1);
+  const [role, setRole] = useState(scene === "fit" || scene === "desk" ? 4 : scene === "short" ? 0 : 1);
   const [view, setView] = useState<"register" | "deal" | "public">("deal");
   const [review, ask] = useState<Review>();
   const [create, form] = useState(false);
@@ -75,7 +82,7 @@ export default function Guided() {
     change(1);
   };
   const add = (book: Book, who: number) => {
-    setList([...list, { id: "HR-" + (1048 + list.length), book }]);
+    setList([...list, { id: "HR-" + (Number(list[0].id.slice(3)) + list.length), book }]);
     setPos(list.length);
     change(who);
   };
@@ -270,13 +277,7 @@ export default function Guided() {
       register={view === "register" ? undefined : register}
       replay={replay}
       fit={() => add(example(10n), 4)}
-      partial={() => {
-        const next = example();
-        next.withdraw(1);
-        next.deposit(0, 9900n * U);
-        next.settle();
-        add(next, 0);
-      }}
+      partial={() => add(shortPayment(), 0)}
     />
   );
   return (
@@ -292,6 +293,12 @@ export default function Guided() {
           }}
         >
           {actions}
+          <a href="#/judges">
+            Judge walkthrough <Icon />
+          </a>
+          <a href="#/privacy-lab">
+            Privacy Lab <Icon />
+          </a>
         </div>
       }
       register={register}

@@ -1,212 +1,247 @@
-import { chromium } from "@playwright/test";
+// Record the production app. Testnet frames require a complete live verification.
+// No participant keys or browser wallet are loaded here.
+import { strict as assert } from "node:assert";
+import { chromium, type Page, type Locator } from "@playwright/test";
 import { preview } from "vite";
-import { copyFileSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import ffmpeg from "@ffmpeg-installer/ffmpeg";
-const dir = "cache/record";
-mkdirSync("submission", { recursive: true });
-mkdirSync(dir, { recursive: true });
-const server = await preview({ preview: { port: 48736 } });
-const browser = await chromium.launch({ channel: process.platform === "win32" ? "chrome" : undefined });
-const frames: string[] = [];
-const plan: string[] = [];
-const captions: string[] = ["WEBVTT\n"];
-const tick = (n: number) => new Date(n * 1000).toISOString().substring(11, 23);
-try {
-  let p = await browser.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: "reduce" });
-  await p.goto("http://127.0.0.1:48736/#/demo");
-  await p.getByText("Net advance").waitFor();
-  await p.evaluate(() => document.fonts.ready);
-  const role = async (i: number) => {
-    await p.getByLabel("Switch view").selectOption(String(i));
-  };
-  const click = async (name: string) => p.getByRole("button", { name, exact: true }).click({ timeout: 8000 });
-  const apply = async (name: string) => {
-    await click(name);
-    await click("Apply in example");
-  };
-  const shot = async (seconds: number, caption: string) => {
-    const file = "still-" + plan.length + ".png";
-    const start = frames.length;
-    await p.evaluate(
-      ({ caption, start }) => {
-        const check = document.querySelector(".proof-check[open]");
-        window.scrollTo(0, check ? Math.max(0, check.getBoundingClientRect().top + window.scrollY - 485) : 0);
-        const e = document.createElement("div");
-        e.id = "captions";
-        Object.assign(e.style, {
-          position: "fixed",
-          bottom: "0",
-          left: "0",
-          width: "100%",
-          height: "110px",
-          padding: "15px 60px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "44px",
-          color: "white",
-          background: "#0b3425",
-          fontSize: "25px",
-          fontWeight: "500",
-          zIndex: "1000",
-        });
-        const tag = document.createElement("span");
-        tag.style.cssText = "color:#c2e5af;font:19px 'DM Mono',monospace;min-width:215px";
-        tag.textContent =
-          "HEADROOM  /  " +
-          String(Math.floor(start / 60)).padStart(2, "0") +
-          ":" +
-          String(start % 60).padStart(2, "0");
-        const line = document.createElement("span");
-        line.style.width = "1260px";
-        line.textContent = caption;
-        e.append(tag, line);
-        (document.querySelector("dialog[open]") || document.body).appendChild(e);
-      },
-      { caption, start },
+const origin = "http://127.0.0.1:48736/";
+const out = "cache/pitch";
+mkdirSync(out, { recursive: true });
+const cues: [number, string][] = JSON.parse(readFileSync("scripts/cues.json", "utf8"));
+const shots: { time: number; file: string }[] = [];
+const tick = (time: number) => new Date(time * 1000).toISOString().slice(11, 23);
+const textAt = (s: number) => cues.filter(([at]) => at <= s).at(-1)?.[1] ?? "";
+const timecode = (s: number) => tick(s).slice(3, 8);
+const manifest = JSON.parse(readFileSync("dist/deployment.json", "utf8"));
+const proof = JSON.parse(readFileSync("evidence/browser-wallet.json", "utf8"));
+const labels = [
+  "The cash gap",
+  "Privacy Lab",
+  "The agreement",
+  "The advance",
+  "The limit",
+  "Testnet record",
+  "Repayment",
+  "Exact fit",
+  "The boundary",
+  "Try it",
+];
+const starts = [0, 21, 45, 62, 82, 109, 119, 147, 157, 167];
+const titleAt = (s: number) => labels[starts.findLastIndex((n) => n <= s)];
+async function capture() {
+  const server = await preview({
+    preview: { port: 48736, host: "127.0.0.1", strictPort: true, open: false },
+  });
+  const browser = await chromium.launch({ channel: process.platform === "win32" ? "chrome" : undefined });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 720 },
+      deviceScaleFactor: 4 / 3,
+      reducedMotion: "reduce",
+    });
+    const frame = await browser.newPage({
+      viewport: { width: 1440, height: 810 },
+      deviceScaleFactor: 4 / 3,
+      reducedMotion: "reduce",
+    });
+    await frame.goto(origin);
+    await frame.evaluate(() => document.fonts.ready);
+    await frame.evaluate(() => {
+      const screen = document.createElement("img");
+      screen.id = "pitch-screen";
+      document.body.replaceChildren(screen);
+      const style = document.createElement("style");
+      style.textContent =
+        "body{margin:0;background:#fffdf7}#pitch-screen{width:1440px;height:720px;display:block}.sub{display:flex;align-items:center;gap:36px;background:#0a362a;color:#fffef4;height:90px;padding:0 52px;font:500 21px/1.28 'Inter Variable',sans-serif;letter-spacing:-.012em}.chapter{color:#ceefaf;font:15px/1.45 'DM Mono',monospace;text-transform:uppercase;flex:0 0 214px;border-right:1px solid #67947c}.chapter b{display:block;font:500 17px/1.4 'Inter Variable',sans-serif;color:white;text-transform:none}.rail{position:fixed;left:0;bottom:0;height:3px;background:#c9ef9f}";
+      document.head.append(style);
+    });
+    const go = async (route: string, visible: string) => {
+      await page.goto(origin + "#/" + route);
+      await page.locator(visible).first().waitFor({ timeout: 90000 });
+      await page.evaluate(() => {
+        scrollTo(0, 0);
+        return document.fonts.ready;
+      });
+    };
+    const button = (name: string) => page.getByRole("button", { name, exact: true }).first();
+    const click = async (name: string) => button(name).click({ timeout: 12000 });
+    const apply = async (name: string) => {
+      await click(name);
+      await click("Apply in example");
+    };
+    const shot = async (time: number, focus?: Locator, source: Page = page) => {
+      if (focus) await focus.scrollIntoViewIfNeeded();
+      await source.evaluate(() => document.fonts.ready);
+      const image = await source.screenshot({ type: "png", animations: "disabled" });
+      const caption = textAt(time);
+      console.log(time, titleAt(time));
+      const file = "screen-" + String(time).padStart(3, "0") + ".png";
+      await frame.evaluate(
+        async ({ image, caption, time, chapter, stamp }) => {
+          const screen = document.getElementById("pitch-screen") as HTMLImageElement;
+          screen.src = "data:image/png;base64," + image;
+          await screen.decode();
+          for (const node of document.querySelectorAll(".sub,.rail")) node.remove();
+          const line = document.createElement("div");
+          line.className = "sub";
+          const part = document.createElement("div");
+          part.className = "chapter";
+          part.textContent = "Headroom  /  " + stamp;
+          const heading = document.createElement("b");
+          heading.textContent = chapter;
+          part.append(heading);
+          const speech = document.createElement("div");
+          speech.textContent = caption;
+          line.append(part, speech);
+          const progress = document.createElement("div");
+          progress.className = "rail";
+          progress.style.width = (time / 180) * 100 + "%";
+          document.body.append(line, progress);
+          await document.fonts.ready;
+          if (speech.scrollHeight > 82 || screen.naturalWidth !== 1920)
+            throw Error("Unexpected screen or caption dimensions");
+        },
+        { image: image.toString("base64"), caption, time, chapter: titleAt(time), stamp: timecode(time) },
+      );
+      await frame.screenshot({ path: out + "/" + file, animations: "disabled" });
+      shots.push({ time, file });
+    };
+    const at = async (selector: string, top = 30) => {
+      await page
+        .locator(selector)
+        .first()
+        .evaluate(
+          (el, padding) =>
+            window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - padding)),
+          top,
+        );
+    };
+    await go("judges", ".payroll-toggle");
+    await click("Desk A only");
+    await shot(0);
+    await at(".tour-editorial", 84);
+    await shot(8);
+    await click("Desks A + B");
+    await shot(13);
+    await go("judges/limit", ".tour-choice");
+    await shot(16);
+    await go("privacy-lab", ".pl-submit");
+    await shot(21);
+    await click("Verify privacy on BNB Chain");
+    await at("#lab-results", 8);
+    await shot(25);
+    await page.getByText("630 of 630 permissions matched", { exact: true }).waitFor({ timeout: 105000 });
+    await at("#lab-results", 8);
+    await shot(29);
+    assert(
+      proof.advanceCheck?.supplier === "authorized" &&
+        proof.advanceCheck.deskC === "denied" &&
+        proof.vault === manifest.exampleVault,
     );
-    await p.screenshot({ path: dir + "/" + file });
-    await p.evaluate(() => document.getElementById("captions")?.remove());
-    for (let j = 0; j < seconds; j++) frames.push("file '" + file + "'\nduration 1");
-    captions.push(tick(start) + " --> " + tick(frames.length) + "\n" + caption + "\n");
-    plan.push("| " + start + "–" + frames.length + " s | " + caption + " |");
-  };
-  await shot(
-    8,
-    "Alder needs cash before its invoice is due. Two funders can help without seeing each other’s share.",
-  );
-  await click("Guide");
-  await click("Funding");
-  await shot(7, "How does Headroom stop a third funder from buying more than remains?");
-  await p.keyboard.press("Escape");
-  await click("Replay from approval");
-  await shot(
-    10,
-    "In this example, Fenwick approves a 10,000 invoice. Alder checks the encrypted amount before opening it to funders.",
-  );
-  await click("Review terms");
-  await shot(
-    7,
-    "The funders agree on the order in advance. Each pays 98 today for 100 if the buyer pays in full.",
-  );
-  await click("Apply in example");
-  await shot(
-    8,
-    "Each funding desk deposits 6,000. Submitting a request locks that desk’s funds until the batch closes.",
-  );
-  for (const i of [2, 3, 4]) {
+    await page.locator(".pl-jump").click();
+    await page.locator(".signed-pair img").first().waitFor();
+    await page
+      .locator(".signed-pair img")
+      .evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
+    await page.getByText("The live check returned this same reference.", { exact: true }).waitFor();
+    await page.locator(".signed-pair").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await shot(37);
+    await go("demo", ".amount");
+    await click("Replay from approval");
+    await shot(45);
+    await click("Review terms");
+    await shot(49);
+    await click("Apply in example");
+    await shot(53);
     await apply("Review deposit");
     await click("Review request");
-    await shot(
-      i === 4 ? 6 : 8,
-      i === 2
-        ? "Desk A offers 5,880 today for a 6,000 share of the invoice."
-        : i === 3
-          ? "Desk B requests a 3,000 share. If the request fits, it will pay 2,940."
-          : "Desk C asks for 2,000. It cannot see the other requests.",
-    );
+    await shot(58);
     await click("Apply in example");
+    await apply("Review deposit");
+    await click("Review request");
+    await shot(62);
+    await click("Apply in example");
+    await apply("Review deposit");
+    await apply("Review request");
+    await apply("Process batch");
+    await at(".amount", 245);
+    await shot(67);
+    await go("judges/payroll", ".payroll-toggle");
+    await click("Desk A only");
+    await shot(72);
+    await click("Desks A + B");
+    await shot(76);
+    await go("judges/limit", ".tour-choice");
+    await shot(82);
+    await at(".tour-editorial", 90);
+    await shot(91);
+    await go("demo/desk", ".amount");
+    await at(".amount", 238);
+    await shot(101);
+    await click("Compare with public record");
+    await shot(106);
+    await go("testnet/public/" + manifest.exampleVault, ".live-activity .timeline li");
+    assert((await page.locator("a[href*='testnet.bscscan.com/tx/']").count()) >= 18);
+    await at(".live-activity", 45);
+    await shot(109);
+    await go("judges/repayment", ".tour-sheet");
+    await shot(119);
+    await click("Add the missing 100");
+    await shot(125);
+    await click("Split payment");
+    await shot(129);
+    await click("Retry the split");
+    await shot(139);
+    await go("demo/short", ".amount");
+    await apply("Review top-up");
+    await apply("Review repayment");
+    await click("View supplier proceeds");
+    assert.equal(await page.locator(".amount b").innerText(), "1,000.00");
+    await apply("Review withdrawal");
+    await at(".amount", 235);
+    await shot(142);
+    await go("judges/limit", ".tour-choice");
+    await shot(147);
+    await click("1,000");
+    await shot(151);
+    await go("demo/fit", ".amount");
+    await at(".amount", 220);
+    await shot(154);
+    await go("judges/proof", ".tour-cases");
+    await at(".tour-cases", 12);
+    await shot(157);
+    await go("judges", ".tour-tabs");
+    await shot(167);
+    await go("privacy-lab", ".pl-submit");
+    await shot(171);
+    await go("", ".landscape");
+    await page.locator(".landscape").evaluate((el) => (el as HTMLImageElement).decode());
+    await shot(175);
+    assert(cues.every(([time]) => shots.some((s) => s.time === time)));
+    writeFileSync(out + "/sequence.json", JSON.stringify(shots));
+  } finally {
+    await browser.close();
+    await server.close();
   }
-  await apply("Process batch");
-  await shot(
-    13,
-    "Headroom checks each request against the encrypted balance. A and B both fit. Alder can withdraw 8,820 today and keeps a claim for 1,000.",
-  );
-  await click("See Desk C’s view");
-  await shot(
-    11,
-    "C’s request must fit in full. It costs C nothing when it doesn’t fit, and the entire 6,000 deposit is available immediately.",
-  );
-  await click("Compare with public record");
-  await shot(
-    10,
-    "The public record shows when the batch closed. The amounts and individual results stay private.",
-  );
-  await role(1);
-  const deskPage = p;
-  p = await browser.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: "reduce" });
-  const report = JSON.parse(readFileSync("evidence/browser-wallet.json", "utf8"));
-  const manifest = JSON.parse(readFileSync("dist/deployment.json", "utf8"));
-  if (
-    report.vault !== manifest.exampleVault ||
-    !report.results.some((r: { probe?: string }) => r.probe === "denied")
-  )
-    throw Error("Repeat the signed browser check before recording.");
-  const frame = readFileSync("evidence/browser-denial.png").toString("base64");
-  await p.setContent(
-    '<body style="margin:0"><img width="1920" height="1080" alt="Recorded testnet read denial" src="data:image/png;base64,' +
-      frame +
-      '"></body>',
-  );
-  await p.evaluate(() => document.images[0].decode());
-  await shot(
-    7,
-    "On BNB testnet, the buyer decrypted the comparison result. A second wallet requested the same result and was denied.",
-  );
-  await p.goto("http://127.0.0.1:48736/#/testnet/public/" + manifest.exampleVault);
-  await p.locator(".live-activity .timeline li").first().waitFor({ timeout: 90000 });
-  await shot(
-    7,
-    "Here’s the first testnet vault. Each link opens a confirmed transaction on BscScan. The amounts stay encrypted.",
-  );
-  await p.close();
-  p = deskPage;
-  await apply("Review withdrawal");
-  await click("Review as buyer");
-  await shot(
-    8,
-    "Fenwick makes one payment for the whole invoice. The buyer cannot see how much each funder bought.",
-  );
-  await apply("Review deposit");
-  await shot(
-    7,
-    "A partial payment would stay in Fenwick’s account in the vault. Here the full 10,000 is available.",
-  );
-  await apply("Review repayment");
-  await shot(
-    7,
-    "The vault splits the payment. A receives 6,000, B receives 3,000 and Alder receives the last 1,000.",
-  );
-  await apply("Retry allocation");
-  await shot(5, "Trying again leaves every balance unchanged.");
-  await click("View supplier proceeds");
-  await shot(
-    8,
-    "Alder withdrew 8,820 and can now take another 1,000. That brings the total to 9,820. Financing the invoice cost 180.",
-  );
-  await click("Try exact fit");
-  await shot(
-    10,
-    "On a fresh invoice, only C’s request changes. This time C buys the remaining 1,000 for 980.",
-  );
-  const evidence = JSON.parse(readFileSync("evidence/local-cost.json", "utf8"));
-  await shot(
-    10,
-    "Run pnpm model and pnpm test to check the results. Processing the batch locally used " +
-      evidence.metrics.close.globalHCU.toLocaleString("en-US") +
-      " HCU.",
-  );
-  await click("Compare with public record");
-  await shot(
-    8,
-    "Addresses, timing and token wrapping can reveal clues. The buyer must register each invoice only once and pay it.",
-  );
-  await role(1);
-  await shot(
-    7,
-    "Try the guided example. Switch roles to see who knows what, or choose “Replay from approval” to start again.",
-  );
-} finally {
-  await browser.close();
-  await server.close();
 }
-if (frames.length !== 180) throw Error("Wrong duration " + frames.length);
-writeFileSync(dir + "/list.txt", [...frames, frames[179]].join("\n") + "\n");
-writeFileSync(
-  "submission/Captions.md",
-  "# Guided example captions\n\n| Time | Caption |\n|---|---|\n" + plan.join("\n") + "\n",
-);
+if (!process.argv.includes("--encode-only")) await capture();
+if (process.argv.includes("--capture-only")) process.exit(0);
+const sequence: { time: number; file: string }[] = JSON.parse(readFileSync(out + "/sequence.json", "utf8"));
+let playlist = "";
+for (const [i, { time, file }] of sequence.entries()) {
+  assert(/^screen-\d{3}\.png$/.test(file));
+  const duration = (sequence[i + 1]?.time ?? 180) - time;
+  assert(duration > 0 && Number.isInteger(duration));
+  playlist += "file '" + file + "'\nduration " + duration + "\n";
+}
+playlist += "file '" + sequence.at(-1)?.file + "'\n";
+writeFileSync(out + "/list.txt", playlist);
+const voice = process.env.HEADROOM_NARRATION;
+if (voice && !existsSync(voice)) throw Error("Narration missing");
+const publish = process.argv.includes("--replace") && !!voice;
+const movie = out + "/Headroom.mp4";
 execFileSync(
   ffmpeg.path,
   [
@@ -219,12 +254,15 @@ execFileSync(
     "-safe",
     "0",
     "-i",
-    dir + "/list.txt",
-    "-an",
+    out + "/list.txt",
+    // Leave room for the final AAC packet so the container ends with the 180 s picture.
+    ...(voice
+      ? ["-i", voice, "-af", "aresample=48000,apad,atrim=end_sample=8638464", "-c:a", "aac", "-b:a", "160k"]
+      : ["-an"]),
     "-t",
     "180",
     "-vf",
-    "fps=10",
+    "fps=15",
     "-c:v",
     "libx264",
     "-preset",
@@ -234,13 +272,26 @@ execFileSync(
     "-pix_fmt",
     "yuv420p",
     "-threads",
-    "2",
+    "3",
     "-movflags",
     "+faststart",
-    "submission/Headroom.mp4",
+    movie,
   ],
   { stdio: "inherit" },
 );
-copyFileSync("submission/Headroom.mp4", "public/walkthrough.mp4");
-writeFileSync("public/walkthrough.vtt", captions.join("\n"));
-console.log("Captured", plan.length, "screens. Check duration and dimensions in a video player.");
+const vtt =
+  "WEBVTT\n\n" +
+  cues.map(([s, t], i) => tick(s) + " --> " + tick(cues[i + 1]?.[0] ?? 180) + "\n" + t + "\n").join("\n");
+writeFileSync(out + "/walkthrough.vtt", vtt);
+if (publish) {
+  copyFileSync(movie, "public/walkthrough.mp4");
+  copyFileSync(movie, "submission/Headroom.mp4");
+  writeFileSync("public/walkthrough.vtt", vtt);
+  writeFileSync(
+    "submission/Captions.md",
+    "# Walkthrough captions\n\n| Start | Caption |\n| --- | --- |\n" +
+      cues.map(([s, t]) => "| " + timecode(s) + " | " + t + " |").join("\n") +
+      "\n",
+  );
+}
+console.log("Encoded", movie, publish ? "and updated the narrated release" : "for review only");

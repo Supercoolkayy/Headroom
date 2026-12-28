@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Brand, Plane } from "./Brand";
 import { Icon, Modal } from "./ui";
 import { example, U } from "./model";
+import Payroll from "./Payroll";
 import "./home.css";
 
 const topics = [
@@ -20,7 +21,11 @@ const questions = [
   ],
   [
     "What if a request is too large?",
-    "The vault checks requests in the agreed order. Each funder gets one request, which must fit in full and be backed by its deposit. If either check fails, the funder pays nothing, keeps its deposit and learns only that it received no allocation.",
+    "The vault checks requests in the agreed order. Each funder gets one request, which must fit in full and be backed by its deposit. If either check fails, there’s no purchase debit. The deposit becomes available after processing. Network fees still apply.",
+  ],
+  [
+    "Who would use Headroom first?",
+    "A manufacturer with small suppliers and several existing finance providers. When one provider reaches its limit, another can fund a share. A single shared register lets them check the same invoice without giving competitors a list of their purchases.",
   ],
   [
     "What if the buyer pays late or in part?",
@@ -60,7 +65,6 @@ function Walkthrough({ close }: { close: () => void }) {
         aria-label="Captioned demonstration of a fictional invoice, private allocations and repayment"
         controls
         autoPlay
-        muted
         playsInline
         src="/walkthrough.mp4"
       >
@@ -115,7 +119,7 @@ function Example() {
         <p className="sheet-result">
           {fits
             ? "Exact fit. C pays 980 for the final 1,000."
-            : "Too large. C pays nothing and keeps its deposit."}
+            : "Too large. C keeps its full deposit after the batch closes."}
         </p>
         <div className="sheet-row">
           <span>Cash to Alder today</span>
@@ -144,11 +148,17 @@ export default function Home() {
     const name = location.hash.slice(1);
     if (topics.some(([key]) => key === name)) document.getElementById(name)?.scrollIntoView();
   }, []);
-  const links = topics.map(([key, label]) => (
-    <button type="button" key={key} onClick={() => visit(key)}>
-      {label}
-    </button>
-  ));
+  const links = (
+    <>
+      {topics.map(([key, label]) => (
+        <button type="button" key={key} onClick={() => visit(key)}>
+          {label}
+        </button>
+      ))}
+      <a href="#/privacy-lab">Privacy Lab</a>
+      <a href="#/judges">Judge walkthrough</a>
+    </>
+  );
   return (
     <div className="home">
       <div className="hero" id="top">
@@ -229,6 +239,29 @@ export default function Home() {
         </div>
       </div>
       <main className="horizon">
+        <section className="payroll-story home-block">
+          <div>
+            <div className="eyebrow">
+              <span className="eyeline" />
+              The cash gap
+            </div>
+            <h2>
+              Payroll is <em>Friday.</em>
+            </h2>
+            <p className="lead">
+              Alder has shipped the parts. Its customer approved a 10,000 invoice, but the money arrives next
+              month. This week’s wages come to 8,000.
+            </p>
+            <p className="lead">
+              One funder leaves Alder 2,120 short. A second adds 2,940 today for an extra 60 in financing
+              cost. Alder can pay the team and keep buying materials.
+            </p>
+            <a className="comparison" href="#/judges">
+              Follow the invoice <Icon />
+            </a>
+          </div>
+          <Payroll />
+        </section>
         <section id="how-it-works" tabIndex={-1} className="explain home-block">
           <div>
             <div className="eyebrow">
@@ -281,8 +314,9 @@ export default function Home() {
               <em>Private numbers.</em>
             </h2>
             <p className="lead">
-              Headroom uses Zama’s fully homomorphic encryption to check funding requests while the amounts
-              stay encrypted.
+              A public balance would let rivals track purchases. Marking the whole invoice as sold would shut
+              out the second funder. Zama’s fully homomorphic encryption lets Headroom check what’s left
+              without publishing the amounts.
             </p>
             <dl>
               <div>
@@ -302,6 +336,10 @@ export default function Home() {
                 <dd>Can see addresses, actions and timing. These can still give clues about a deal.</dd>
               </div>
             </dl>
+            <a href="#/privacy-lab" className="comparison">
+              Verify permissions on BNB Chain <Icon />
+            </a>
+            <br />
             <a href="#/demo" className="comparison">
               Compare the views <Icon />
             </a>

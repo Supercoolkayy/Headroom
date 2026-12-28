@@ -1,0 +1,100 @@
+.payroll {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(18px, 2cqw, 32px);
+  background: #fffef9;
+  color: var(--forest);
+  font-variant-numeric: tabular-nums;
+}
+.payroll-label,
+.payroll-line,
+.payroll-result,
+.payroll-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.payroll-label {
+  font-size: 14px;
+  font-weight: 650;
+  flex-wrap: wrap;
+}
+.payroll-label span + span {
+  font:
+    12px "DM Mono",
+    monospace;
+  color: var(--muted);
+}
+.payroll-toggle {
+  background: #edf1e9;
+  border-radius: 10px;
+  padding: 4px;
+  gap: 2px;
+  margin: 18px 0;
+}
+.payroll-toggle button {
+  flex: 1;
+  border-radius: 7px;
+  text-align: center;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.payroll-toggle [aria-pressed="true"] {
+  color: white;
+  background: var(--pine);
+}
+.payroll-line {
+  padding: 5px 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.payroll-line strong {
+  font-weight: 600;
+  color: var(--forest);
+}
+.payroll-rail {
+  height: 8px;
+  background: #e4e7dc;
+  border-radius: 9px;
+  position: relative;
+  margin: 9px 0 12px;
+}
+.payroll-rail span {
+  background: #459367;
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+}
+.payroll-rail i {
+  position: absolute;
+  top: -4px;
+  height: 16px;
+  border-left: 2px solid var(--forest);
+}
+.payroll-result {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 14px;
+  color: var(--jade);
+  font-size: 15px;
+  font-weight: 600;
+}
+.payroll-result[data-covered="false"] {
+  color: var(--amber);
+}
+.payroll-result strong {
+  font-size: clamp(28px, 2.9cqw, 42px);
+  line-height: 1.16;
+  letter-spacing: -0.055em;
+  font-weight: 620;
+}
+@container page (max-width: 400px) {
+  .payroll-line,
+  .payroll-toggle button,
+  .payroll-result {
+    font-size: 13px;
+  }
+}

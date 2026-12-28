@@ -1,31 +1,37 @@
 {
   "chainId": 97,
   "vault": "0x9B3aa8a3324860F97334844c5278C0426A3f6347",
-  "utc": "2026-12-27T01:58:41.000Z",
-  "browser": "159.0.8154.108",
+  "utc": "2026-12-28T01:10:10.745Z",
+  "browser": "159.0.8154.113",
   "method": "Production web app in isolated Chrome contexts with an injected test provider. Real scoped signatures from disposable test accounts. Test provider disallows transactions. Values, hiding and disconnection checked.",
   "widths": [
     1440,
     390,
     360
   ],
+  "advanceCheck": {
+    "handle": "0x872730404144185eb5b66551bc687a5f2d39467fb6ff00000000000000610500",
+    "supplier": "authorized",
+    "deskC": "denied",
+    "scope": "First published invoice, same encrypted advance, independent signed read permits. The amount is omitted."
+  },
   "results": [
     {
       "role": "Supplier",
-      "ms": 7946,
+      "ms": 8199,
       "permits": 1,
       "contracts": 1,
       "probe": "denied"
     },
     {
       "role": "C",
-      "ms": 11859,
+      "ms": 11749,
       "permits": 2,
       "contracts": 2
     },
     {
       "role": "Buyer",
-      "ms": 10765,
+      "ms": 11051,
       "permits": 2,
       "contracts": 2,
       "probe": "authorized"

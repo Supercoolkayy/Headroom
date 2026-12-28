@@ -1064,3 +1064,52 @@
     transform: none;
   }
 }
+.payroll-story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 7cqw;
+}
+.payroll-story .lead + .lead {
+  margin-top: 14px;
+}
+.home .mast nav a {
+  color: var(--pine);
+  font-weight: 630;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.home .mast nav {
+  gap: clamp(16px, 2.4cqw, 42px);
+}
+.home .foot-nav {
+  flex-wrap: wrap;
+  gap: 8px 2.4cqw;
+}
+.home .mast nav button {
+  white-space: nowrap;
+}
+.home .mast nav a:last-child {
+  border-bottom: 1px solid var(--jade);
+  min-height: 44px;
+}
+@container page (min-width: 781px) and (max-width: 1080px) {
+  .home .mast {
+    display: flex;
+    justify-content: space-between;
+  }
+  .home .mast nav button:nth-child(2),
+  .home .mast nav button:nth-child(3) {
+    display: none;
+  }
+}
+@container page (max-width: 820px) {
+  .payroll-story {
+    grid-template-columns: 1fr;
+  }
+}
+@container page (max-width: 780px) {
+  .home .mast-end .hamburger {
+    display: flex;
+  }
+}

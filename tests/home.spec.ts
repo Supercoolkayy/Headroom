@@ -71,12 +71,13 @@ test("the local film opens on demand, plays where H.264 is supported and closes 
   await watch.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   const film = page.locator("video");
+  expect(await film.evaluate((v: HTMLVideoElement) => v.muted)).toBe(false);
   if (await film.evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.640028"'))) {
     await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.duration)).toBe(180);
     await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
     for (const [time, caption] of [
-      [97, "was denied"],
-      [104, "confirmed transaction on BscScan"],
+      [38, "supplier has access"],
+      [111, "receipt alone"],
     ] as const) {
       await film.evaluate((v: HTMLVideoElement, t) => {
         v.currentTime = t;
@@ -86,7 +87,9 @@ test("the local film opens on demand, plays where H.264 is supported and closes 
     }
   }
   const track = await page.request.get("/walkthrough.vtt");
-  expect((await track.text()).match(/-->/g)).toHaveLength(22);
+  const transcript = await track.text();
+  expect(transcript.match(/-->/g)).toHaveLength(21);
+  expect(transcript).toContain("00:02:55.000 --> 00:03:00.000");
   await page.keyboard.press("Escape");
   await expect(film).toHaveCount(0);
   await expect(watch).toBeFocused();
@@ -118,7 +121,7 @@ test("mobile menu, responsive headline, navigation and all illustration assets",
     expect(r[1], String(width)).toBeLessThan(3.55);
   }
   await page.getByLabel("Open navigation").click();
-  await page.getByRole("dialog").getByText("Privacy").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Privacy", exact: true }).click();
   await expect(page.locator("#privacy")).toBeFocused();
   await page.locator("#privacy img").evaluate((img) => (img as HTMLImageElement).decode());
   await expect(page.getByRole("dialog")).toHaveCount(0);

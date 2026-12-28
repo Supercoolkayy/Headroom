@@ -1,0 +1,382 @@
+.judges {
+  min-height: 100vh;
+  background: var(--parchment);
+  color: var(--forest);
+  padding-bottom: 48px;
+}
+.judge-wrap {
+  width: min(90%, 1140px);
+  margin: auto;
+}
+.judges header {
+  background: #fffef8;
+}
+.judges header .judge-wrap {
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.judges .brand {
+  margin-right: auto;
+}
+.judges header a:not(.brand) svg {
+  width: 16px;
+}
+.tour-launch,
+.tour-action,
+.tour-choice button[aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+  padding: 0 21px;
+  min-height: 46px;
+  border-radius: 30px;
+  font-weight: 590;
+}
+.tour-launch:hover,
+.tour-action:hover,
+.tour-choice button[aria-pressed="true"]:hover {
+  background: var(--jade);
+  color: white;
+  text-decoration: none;
+}
+.tour-banner {
+  padding: clamp(28px, 3.2cqw, 46px) 0 26px;
+  background: url("/engraving.svg") right center / auto 110% no-repeat;
+}
+.tour-label {
+  font:
+    13px / 1.5 "DM Mono",
+    monospace;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--jade);
+}
+.tour-label span {
+  margin: 0 8px;
+}
+.tour-banner h1 {
+  font-weight: 570;
+  font-size: clamp(39px, 4.9cqw, 68px);
+  line-height: 1.04;
+  letter-spacing: -0.064em;
+  margin-top: 10px;
+}
+.judges em {
+  font: italic 400 1.12em / 1 var(--serif);
+  letter-spacing: -0.035em;
+  color: var(--jade);
+}
+.tour-tabs {
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.tour-tabs a {
+  justify-content: start;
+  padding: 10px 0 13px;
+  border-bottom: 2px solid #d5dccf;
+  color: var(--muted);
+  font-weight: 520;
+  font-size: 15px;
+  align-items: center;
+}
+.tour-tabs a[aria-current] {
+  border-color: var(--jade);
+  color: var(--pine);
+  font-weight: 680;
+}
+.tour-tabs code {
+  font-size: 12px;
+  line-height: 26px;
+  padding: 0 7px;
+  background: #e7ece1;
+  border-radius: 6px;
+}
+.tour-tabs [aria-current] code {
+  background: var(--pine);
+  color: white;
+}
+.tour-spread,
+.tour-verdict {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  align-items: center;
+  gap: clamp(26px, 6cqw, 96px);
+  padding: clamp(24px, 3cqw, 46px) 0;
+}
+.tour-editorial h2 {
+  font-weight: 560;
+  letter-spacing: -0.05em;
+  font-size: clamp(30px, 3.3cqw, 45px);
+  line-height: 1.1;
+  margin-top: 14px;
+}
+.tour-editorial p,
+.tour-proof p,
+.tour-sheet p {
+  font-size: clamp(16px, 1.24cqw, 18px);
+  line-height: 1.56;
+  color: #425c50;
+  margin-top: 16px;
+}
+.tour-editorial b {
+  font-weight: 640;
+  color: var(--forest);
+}
+.tour-sheet {
+  padding: clamp(20px, 2.5cqw, 36px);
+  border-radius: 16px;
+  background: #fffef9;
+  border: 1px solid var(--line);
+}
+.tour-sheet h3 {
+  font-size: clamp(21px, 1.9cqw, 27px);
+  margin: 12px 0;
+  font-weight: 620;
+}
+.tour-sheet p {
+  font-size: 15px;
+}
+.tour-figure,
+.tour-continue,
+.tour-evidence-heading,
+.tour-notes,
+.tour-choice,
+.tour-case-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tour-figure {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+}
+.tour-figure b {
+  color: var(--forest);
+  font-weight: 620;
+}
+.tour-figure strong {
+  color: var(--jade);
+  letter-spacing: -0.04em;
+  font-size: 30px;
+  font-weight: 640;
+}
+.tour-choice {
+  background: #edf1e9;
+  border-radius: 10px;
+  gap: 4px;
+  padding: 4px;
+}
+.tour-choice button {
+  flex: 1;
+  justify-content: center;
+  border-radius: 7px;
+  min-height: 44px;
+}
+.tour-sheet .tour-action {
+  margin-top: 20px;
+  width: 100%;
+}
+.tour-continue {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.tour-verdict {
+  grid-template-columns: auto minmax(245px, 26%);
+  padding: clamp(24px, 3cqw, 40px);
+  background: #0a3e30 url("/contour.svg") right center / auto 100% no-repeat;
+  border-radius: 16px;
+  color: white;
+  margin: 28px 0 38px;
+}
+.tour-verdict .tour-label {
+  color: #b7e1b9;
+}
+.tour-verdict h2,
+.tour-evidence-heading h2 {
+  font-size: clamp(26px, 2.55cqw, 36px);
+  font-weight: 580;
+  letter-spacing: -0.046em;
+  margin-top: 10px;
+}
+.tour-verdict p {
+  color: #e4f0e8;
+  font-size: 16px;
+  margin-top: 12px;
+}
+.tour-actions {
+  display: grid;
+  text-align: center;
+  gap: 6px;
+}
+.tour-actions a {
+  color: #e6faea;
+}
+.tour-actions a.tour-action {
+  background: #cef29e;
+  color: var(--pine);
+}
+.tour-actions a.tour-action:hover {
+  background: #e1ffc0;
+}
+.tour-cases {
+  padding: 0;
+  margin: 24px 0 0;
+}
+.tour-cases li {
+  list-style: none;
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+  display: grid;
+  grid-template-columns: 35px 1fr auto;
+  gap: 22px;
+  align-items: baseline;
+}
+.tour-cases li code {
+  color: var(--jade);
+}
+.tour-cases li p,
+.tour-notes p {
+  font-size: 15px;
+  margin: 6px 0 0;
+  max-width: 64ch;
+}
+.tour-case-links {
+  gap: 24px;
+}
+.tour-notes {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.tour-case-links a,
+.tour-notes a {
+  white-space: nowrap;
+}
+@container page (max-width: 920px) {
+  .tour-banner {
+    background-size: 29% auto;
+    background-position: right bottom;
+  }
+  .tour-banner h1 {
+    max-width: 75%;
+  }
+  .tour-cases li {
+    grid-template-columns: 22px 1fr;
+    gap: 6px 12px;
+  }
+  .tour-case-links {
+    grid-column: 2;
+    justify-content: start;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+  .tour-notes {
+    display: block;
+  }
+}
+@container page (max-width: 760px) {
+  .tour-tabs {
+    gap: 6px;
+  }
+  .tour-tabs a {
+    font-size: 13px;
+    gap: 4px;
+    flex-direction: column;
+    align-items: start;
+    min-height: 50px;
+  }
+  .tour-tabs code {
+    background: none;
+    padding: 0;
+    line-height: 1.1;
+  }
+  .tour-tabs [aria-current] code {
+    background: none;
+    color: var(--jade);
+  }
+  .tour-spread,
+  .tour-verdict {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .tour-editorial h2 {
+    font-size: 34px;
+  }
+  .tour-editorial p {
+    font-size: 15px;
+    margin-top: 10px;
+  }
+  .judges header .judge-wrap {
+    gap: 16px;
+    min-height: 68px;
+  }
+  .judges .brand {
+    font-size: 23px;
+  }
+  .tour-launch {
+    min-height: 44px;
+    padding: 0 15px;
+  }
+  .tour-evidence-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+  }
+  .tour-evidence-heading + p {
+    margin-top: 0;
+  }
+  .tour-banner {
+    padding-bottom: 18px;
+  }
+  .tour-banner h1 {
+    max-width: 15ch;
+    line-height: 1.05;
+  }
+  .tour-label {
+    font-size: 11px;
+  }
+}
+@container page (max-width: 550px) {
+  .judges header .judge-wrap .tour-launch {
+    display: none;
+  }
+  .tour-continue {
+    flex-direction: column-reverse;
+  }
+  .tour-continue a {
+    width: 100%;
+  }
+  .tour-tabs a {
+    font-size: 12px;
+    letter-spacing: -0.035em;
+  }
+  .tour-editorial .tour-label {
+    display: none;
+  }
+  .tour-editorial h2 {
+    margin-top: 0;
+  }
+  .tour-cases li {
+    padding: 18px 0;
+  }
+  .tour-case-links a {
+    font-size: 13px;
+  }
+  .tour-banner {
+    background-image: none;
+  }
+  .tour-sheet .tour-action {
+    padding-inline: 12px;
+  }
+  .tour-verdict {
+    padding: 20px;
+  }
+  .tour-label span {
+    margin: 0 3px;
+  }
+}

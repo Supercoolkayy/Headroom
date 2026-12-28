@@ -1,5 +1,7 @@
 # Accounting and access
 
+See [recorded test results](../submission/Evidence.md), [cost and operational checks](readiness.md) and [the proposed supplier pilot](pilot.md).
+
 ## Lifecycle
 
 A Registry belongs to the deploying buyer. Each high-entropy buyer register key maps once to a vault, including after cancellation. Changing the supplier or display label cannot reopen the key. One registry per program is a trust boundary. A dishonest buyer can create a different key, use another registry or finance elsewhere. No document, customer name or invoice-number hash is needed on chain.
@@ -29,6 +31,6 @@ Each acceptance mask includes a positive request, enough remaining face and enou
 
 ## Disclosure and operating risk
 
-A refused request, known pricing and one’s own participation can reveal bounds. A small cohort may collude. A supplier knows aggregate assigned face. A payer knows whether it funded the obligation. Public account links, transaction timing, repeated attempts, expiry, wrappers and withdrawals may identify activity. There is no anonymity guarantee. Deposit equality in the sample is public by construction. Operator rights, sponsor proxy upgrades, RPC availability, relayer and KMS availability, gas and changing HCU caps are risks. A stale read should be refreshed before acting. Large event histories may exceed public RPC log limits.
+A refused request, known pricing and one’s own participation can reveal bounds. A small cohort may collude. A supplier knows aggregate assigned face. A payer knows whether it funded the obligation. Public account links, transaction timing, repeated attempts, expiry, wrappers and withdrawals may identify activity. There is no anonymity guarantee. The example discloses identical sample deposits by design. The associated public wrapper inventory and a desk’s confidential deposit are different quantities. Operator rights, sponsor proxy upgrades, RPC availability, relayer and KMS availability, gas and changing HCU caps are risks. A stale read should be refreshed before acting. Large event histories may exceed public RPC log limits.
 
 Before any real deployment, obtain independent Solidity and privacy reviews, verify operating limits and token implementations, strengthen signer custody and monitoring, add production-grade indexing and recovery, and establish buyer identity, underwriting, legal assignment and default handling. This project does not provide those services.

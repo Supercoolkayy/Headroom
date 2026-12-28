@@ -6,4 +6,6 @@ The [Zama Hardhat template](https://github.com/zama-ai/fhevm-hardhat-template) i
 
 Headroom serves its fonts locally. Inter by the Inter Project Authors and DM Mono by the DM Mono Project Authors are distributed via Fontsource under the SIL Open Font License. Instrument Serif © 2022 The Instrument Serif Project Authors is distributed under the [SIL Open Font License 1.1](public/licenses/instrument-serif.txt). The regular and italic WOFF2 files were copied from `@fontsource/instrument-serif` version 5.3.1.
 
+The [walkthrough](public/walkthrough.mp4) uses a synthetic English voice generated with Sound for Headroom and edited to the [screen sequence](submission/Video.md).
+
 See [public/licenses](public/licenses) for font licenses and major runtime notices, and [pnpm-lock.yaml](pnpm-lock.yaml) for pinned dependencies.

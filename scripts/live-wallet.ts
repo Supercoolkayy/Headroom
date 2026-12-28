@@ -30,6 +30,7 @@ async function run() {
   assert(t.phase === 3 && t.orders === 3);
   const { roles } = await import("./identities.ts");
   const results = [];
+  let checkedHandle: string | undefined;
   const server = await preview({ preview: { port, host: "127.0.0.1", strictPort: true, open: false } });
   try {
     const browser = await chromium.launch({ channel: process.platform === "win32" ? "chrome" : undefined });
@@ -154,6 +155,52 @@ async function run() {
           permits: count,
           contracts: signed.size,
         };
+        if (i === 1 || i === 4) {
+          stage = "same invoice, same advance " + i;
+          signed.clear();
+          target = origin + "/#/testnet/compare";
+          await page.goto(target);
+          await page.locator(".trial-grid").waitFor({ timeout: 90000 });
+          await page.getByRole("button", { name: "Connect wallet", exact: true }).first().click();
+          await page
+            .getByRole("button", { name: "Check invoice access", exact: true })
+            .click({ timeout: 90000 });
+          const checked = page.locator(".trial-outcome");
+          await checked.or(page.locator(".live-feedback .error")).first().waitFor({ timeout: 200000 });
+          assert(
+            !rejected &&
+              signed.size === 1 &&
+              signed.has(address.toLowerCase()) &&
+              (await checked.isVisible()),
+          );
+          assert.equal(
+            await checked.locator("strong").innerText(),
+            i === 1 ? "Supplier access confirmed" : "Access denied as expected",
+          );
+          const handle = await checked.locator("code").innerText();
+          assert(/^0x[0-9a-f]{64}$/i.test(handle));
+          if (i === 1) {
+            assert((await checked.innerText()).includes("8,820.00"));
+            checkedHandle = handle;
+          } else {
+            assert.equal(handle, checkedHandle);
+            assert(!(await checked.innerText()).includes("8,820.00"));
+          }
+          await page.evaluate(() => document.fonts.ready);
+          await page
+            .locator(".trial")
+            .first()
+            .screenshot({
+              path: "cache/advance-" + i + ".png",
+              animations: "disabled",
+              mask: [checked.locator("b")],
+              maskColor: "#194537",
+            });
+          await checked.getByRole("button").click();
+          assert(!(await checked.count()));
+          assert(!(await page.locator("body").innerText()).includes("8,820.00"));
+          console.log("Same advance", i === 1 ? "supplier authorized" : "Desk C denied");
+        }
         if (i !== 4) {
           stage = "comparison " + i;
           comparison = true;
@@ -192,6 +239,13 @@ async function run() {
             method:
               "Production web app in isolated Chrome contexts with an injected test provider. Real scoped signatures from disposable test accounts. Test provider disallows transactions. Values, hiding and disconnection checked.",
             widths: [1440, 390, 360],
+            advanceCheck: {
+              handle: checkedHandle,
+              supplier: "authorized",
+              deskC: "denied",
+              scope:
+                "First published invoice, same encrypted advance, independent signed read permits. The amount is omitted.",
+            },
             results,
           },
           null,

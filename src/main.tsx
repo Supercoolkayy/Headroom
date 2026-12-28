@@ -8,10 +8,15 @@ import "./work.css";
 const Home = lazy(() => import("./Home"));
 const Guided = lazy(() => import("./Guided"));
 const Live = lazy(() => import("./Live"));
+const PrivacyLab = lazy(() => import("./PrivacyLab"));
+const Judges = lazy(() => import("./Judges"));
 function App() {
   const [route, setRoute] = useState(location.hash);
   const live = route.startsWith("#/testnet");
-  const demo = route === "#/demo";
+  const [, page, scene] = route.split("/");
+  const demo = page === "demo";
+  const lab = page === "privacy-lab";
+  const tour = page === "judges";
   useEffect(() => {
     const update = () => {
       setRoute(location.hash);
@@ -22,8 +27,17 @@ function App() {
   }, []);
   useEffect(() => {
     document.title =
-      "Headroom · " + (live ? "BSC testnet" : demo ? "Guided example" : "Private invoice financing");
-  }, [live, demo]);
+      "Headroom · " +
+      (live
+        ? "BSC testnet"
+        : lab
+          ? "Privacy Lab"
+          : tour
+            ? "Judge walkthrough"
+            : demo
+              ? "Guided example"
+              : "Private invoice financing");
+  }, [live, demo, lab, tour]);
   return (
     <Suspense
       fallback={
@@ -32,7 +46,17 @@ function App() {
         </div>
       }
     >
-      {live ? <Live key={route} path={route.split("/").slice(2)} /> : demo ? <Guided /> : <Home />}
+      {live ? (
+        <Live key={route} path={route.split("/").slice(2)} />
+      ) : lab ? (
+        <PrivacyLab key={route} />
+      ) : tour ? (
+        <Judges scene={scene} />
+      ) : demo ? (
+        <Guided key={route} scene={scene} />
+      ) : (
+        <Home />
+      )}
     </Suspense>
   );
 }

@@ -117,12 +117,22 @@ export async function references(p: PublicClient, address: Address) {
   const all = await Promise.all(people.map((a) => v.read.statements([a])));
   return [...new Set([buyer, supplier, total, payment, ...all.flat()].filter((h) => h !== zeroHash))];
 }
-export async function privateRead(p: PublicClient, t: Terms, i: number, s: ReturnType<typeof session>) {
+export async function privateRead(
+  p: PublicClient,
+  t: Pick<Terms, "address" | "people" | "phase">,
+  i: number,
+  s: Pick<ReturnType<typeof session>, "decrypt">,
+  blockNumber?: bigint,
+) {
   if (i < 0 || i > 4) throw Error("Not entitled");
   const v = getContract({ address: t.address, abi: Vault, client: p });
-  const handles: Hex[] = [...(await v.read.statements([t.people[i]]))];
-  if (i === 0) handles.push(await v.read.buyerFace(), zeroHash, await v.read.payment());
-  if (i === 1) handles.push(await v.read.supplierFace(), await v.read.advance(), await v.read.payment());
+  // Historical reconciliation must not mix original statements with later wallet activity.
+  // The browser omits the block number for a current statement.
+  const at = { blockNumber };
+  const handles: Hex[] = [...(await v.read.statements([t.people[i]], at))];
+  if (i === 0) handles.push(await v.read.buyerFace(at), zeroHash, await v.read.payment(at));
+  if (i === 1)
+    handles.push(await v.read.supplierFace(at), await v.read.advance(at), await v.read.payment(at));
   const active = [...new Set(handles.filter((h) => h !== zeroHash))];
   const results = active.length ? await s.decrypt(t.address, active) : [];
   const amounts = handles.map((h) => (h === zeroHash ? 0n : results[active.indexOf(h)]));
@@ -135,6 +145,7 @@ export async function privateRead(p: PublicClient, t: Terms, i: number, s: Retur
       abi: cashAbi,
       functionName: "confidentialBalanceOf",
       args: [t.people[i]],
+      blockNumber,
     });
     wallet = balance === zeroHash ? 0n : (await s.decrypt(token, [balance]))[0];
   }
